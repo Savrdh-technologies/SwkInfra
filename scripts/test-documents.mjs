@@ -24,3 +24,19 @@ for(const template of templates){
  writeFileSync(join(output,template.id+'.pdf'),bytes);console.log(template.id,pdf.getNumberOfPages()+' pages',bytes.length+' bytes');
 }
 console.log('PASS: all 11 draft PDF templates generated with synthetic data');
+
+import {signingForBlock,hasSigningAssets,matchSignatory} from '../app/admin/document-signing.mjs';
+const testImage='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAA8CAIAAABuCSZCAAADNElEQVR4nO3bMUvrUBTA8dvXiN6CxMmKg2u3BBTUSmOjmDYodDNTwUFxEHFyKyg4qIN2cymST1BQwcFktg4KIoK4inGxUMVBKbF6HILB57NSsPrw9Pym22NuTPjDFYQGAIARvP787wcg34sCI0eBkaPAyFFg5CgwchQYOQqMHAVGjgIjR4GRo8DIUWDkKDByFBg5CowcBUaOAiNHgZGjwMhRYOS+FHhra0tVVVVVBUHwFvl8PhQKqa+y2Sxj7Pj4OJFIDA0NaZrmOM6Hu7wbtrW1eQvOuWEY/i9Kp9Occ//j5uZmc3Pz9fW19zGXy/X29g4MDIyOjl5dXXnDfx+jQUE9iKL44dojy7LjOACQz+cNw/jkSn8iiqIkSZVKBQCen5/7+/vfXpxKpebn503TBADbtnVdd10XAFZXVxOJRLWbN6afOKKLxWK5XGaMpVKp2dnZGnd1d3cfHR0xxk5OTiRJ8ucPDw/39/dTU1O7u7uMsbW1taWlpaamJsbYzMwM5/zp6an+7/Br/UTg5eVlRVEmJyf39/cVRalxVzKZtCyLMWZZVjKZ9OeWZem6HolELi4uXNc9Ozvz87e2tm5vbweDwbq/wi9Wl3Pg7XnIOY+/Ojg48IY3NzemaUqStLi4+OGudxNRFEulUiwWAwBN0+7u7vwfTUxMyLLc19fX0dFh23Y4HC6XywCwvr4ej8cjkcgnj9GAvv1vcLFYLBQK/jocDle7Ev4ODACDg4OXl5eapvmTSqUSjUa9a/b29ubm5mKx2OHhoTe5vb1taWmpdvPG9O1HdCAQMAzDcRzGWKlU6urqqn2vruuZTGZkZMSfFAoFWZa9taIotm1PT08vLCw8Pj4yxjY2Nuh8fkeo+x1d11VV1VtHo9GVlZVcLjc+Ps45DwaDpmnWfquxsbFMJnN6eupPdnZ2hoeHvXUoFGpvb+/p6Tk/P5ckqbOzM51OC4JQ7TG+/Ga/UgDo24Wo0X+ykKPAyFFg5CgwchQYOQqMHAVGjgIjR4GRo8DIUWDkKDByFBg5CowcBUaOAiNHgZGjwMhRYOQoMHIUGDkKjBwFRo4CI0eBkaPAyFFg5CgwchQYuRfehKnBy8u3xAAAAABJRU5ErkJggg==';
+const signingAssets={'signing-proprietor':{name:'Demo Proprietor',image:testImage},'signing-manager':{name:'Demo Manager',image:testImage},'signing-firm-seal':{name:'SWK Infra & Logistics',image:testImage}};
+const val={firmName:'SWK Infra & Logistics',proprietor:'Mrs. Demo Proprietor',manager:'Mr. Demo Manager',owner:'Demo Owner',place:'Bareli'};
+const select={proprietor:true,manager:true,seal:'signing-firm-seal'};
+assert(matchSignatory('{{proprietor}}',val,signingAssets));
+assert(!matchSignatory('{{proprietor}}',{...val,proprietor:'Other Person'},signingAssets));
+assert(!signingForBlock('{{owner}}',val,signingAssets,select).signature);
+assert(!signingForBlock('{{manager}}',val,signingAssets,select).seal);
+assert(!signingForBlock('{{proprietor}}',val,signingAssets,{}).signature);
+assert(hasSigningAssets(templates.find(t=>t.id==='gm-01'),val,signingAssets,select));
+const marked=buildDocumentPdf({template:templates.find(t=>t.id==='gm-01'),values:val,reference:'TEST-SPECIMEN',date:'2026-12-18',logo,signingAssets,signingSelection:select});
+writeFileSync(join(output,'specimen-test.pdf'),Buffer.from(marked.output('arraybuffer')));
+assert(marked.getNumberOfPages()>=1);
+console.log('PASS: explicit specimen selection, role matching, witness isolation and PDF placement');

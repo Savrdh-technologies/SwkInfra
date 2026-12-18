@@ -1,4 +1,5 @@
 import {jsPDF} from 'jspdf';
+import {signingForBlock,hasSigningAssets} from './document-signing.mjs';
 import serifFonts from './document-fonts.mjs';
 export const fieldTokens=(body,signatures=[])=>[...new Set(Array.from([...body,...signatures.flat()].join('\n').matchAll(/\{\{(\w+)\}\}/g),m=>m[1]))];
 export const substitute=(text,values)=>text.replace(/\{\{(\w+)\}\}/g,(_,k)=>String(values[k]??'').trim()||'________________');
@@ -34,7 +35,7 @@ export function documentBlocks(body,values){
  return result;
 }
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
-export function buildDocumentPdf({template,values,body=template.body,reference,date,logo}){
+export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={}}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
  for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
  const W=210,M=19,R=W-M,WIDTH=R-M;let y=0;
@@ -89,11 +90,15 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  }
  const blocks=documentBlocks(body,values).map(b=>({...b,heading:b.kind==='heading',rows:layout(b.text,b.kind==='heading',b.kind)}));
  const rowH=30,cw=(WIDTH-12)/2;
+ const marked=hasSigningAssets(template,values,signingAssets,signingSelection);
+ const draftLabel=marked?'SPECIMEN - NOT EXECUTED':'DRAFT FOR REVIEW - NOT EXECUTED';
  function signatureLayout(group){
   font('serif','bold',11.3,ink);const names=group.map(([name])=>lines(substitute(name,values),cw));
   font('serif','normal',10,ink);const roles=group.map(([,role])=>lines(role,cw));
   const witness=group.some(([n])=>n.startsWith('Witness'));
-  return {group,names,roles,h:Math.max(rowH,15+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
+  const marks=group.map(([name])=>signingForBlock(name,values,signingAssets,signingSelection));
+  const extra=marks.some(a=>a.signature||a.seal)?26:0;
+  return {group,names,roles,marks,extra,h:extra+Math.max(rowH,15+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
  }
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
  const signatureHeight=signatures.reduce((s,r)=>s+r.h,0)+8;
@@ -102,7 +107,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  const ref=clean(reference||template.referencePrefix+'________');
  font('serif','normal',10.5,ink);const meta=lines('Reference: '+ref+'  |  Date: '+formatDocumentDate(date)+'  |  Place: '+(values.place||'________'),WIDTH);
  for(const l of meta){ensure(4.2);font('serif','normal',10.5,ink);pdf.text(l,M,y);y+=4.2}y+=3;
- font('serif','bold',9.4,[156,104,27]);ensure(7);font('serif','bold',9.4,[156,104,27]);pdf.text('DRAFT FOR REVIEW - NOT EXECUTED',M,y);y+=8;
+ font('serif','bold',9.4,[156,104,27]);ensure(7);font('serif','bold',9.4,[156,104,27]);pdf.text(draftLabel,M,y);y+=8;
  for(let i=0;i<blocks.length;i++){
   const p=blocks[i],next=blocks[i+1];
   // Prevent orphaned headings; reserve signatures only with the final text, not an entire section.
@@ -112,16 +117,20 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  }
  if(signatures.length){
   if(signatureHeight<215)ensure(signatureHeight);y+=8;
-  for(const {group,names,roles,h} of signatures){
+  for(const {group,names,roles,marks,extra,h} of signatures){
    ensure(h);
    group.forEach(([name],j)=>{const x=M+j*(cw+12);
-    pdf.setDrawColor(...border);pdf.setLineWidth(.25);pdf.line(x,y+8,x+cw,y+8);
-    font('serif','bold',11.3,ink);pdf.text(names[j],x,y+13,{lineHeightFactor:1.1});
-    const ry=y+13+names[j].length*4.4;
+    const a=marks[j];
+    function assetImage(src,left,top,maxW,maxH){if(!src)return;const props=pdf.getImageProperties(src);const scale=Math.min(maxW/props.width,maxH/props.height);const w=props.width*scale,h=props.height*scale;pdf.addImage(src,props.fileType,left+(maxW-w)/2,top+(maxH-h)/2,w,h);}
+    if(extra){assetImage(a.signature,x,y,41,23);assetImage(a.seal,x+44,y,34,23);}
+    const sy=y+extra;
+    pdf.setDrawColor(...border);pdf.setLineWidth(.25);pdf.line(x,sy+8,x+cw,sy+8);
+    font('serif','bold',11.3,ink);pdf.text(names[j],x,sy+13,{lineHeightFactor:1.1});
+    const ry=sy+13+names[j].length*4.4;
     font('serif','normal',10,ink);pdf.text(roles[j],x,ry,{lineHeightFactor:1.1});
     let dy=ry+roles[j].length*4.2+1;if(name.startsWith('Witness')){pdf.text('Name: __________________',x,dy);pdf.text('Address: ________________',x,dy+4.5);dy+=9}pdf.text('Date: __________________',x,dy);
    });y+=h;
   }
  }
- const pages=pdf.getNumberOfPages();for(let n=1;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.3);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text('Draft for review',M,286);pdf.text('Page '+n+' of '+pages,R,286,{align:'right'})}return pdf;
+ const pages=pdf.getNumberOfPages();for(let n=1;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.3);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text(marked?'Specimen - signature / seal images only':'Draft for review',M,286);pdf.text('Page '+n+' of '+pages,R,286,{align:'right'})}return pdf;
 }
