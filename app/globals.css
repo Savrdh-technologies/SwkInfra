@@ -126,3 +126,6 @@
 .doc-preview .document-preview-paragraph{text-align:justify;hyphens:auto}
 .doc-preview .document-preview-heading{margin-bottom:4px;break-after:avoid}
 .doc-preview .doc-signatures{margin-top:30px;column-gap:26px}
+.doc-preview .document-preview-details{white-space:pre-wrap;text-align:left;line-height:1.5;margin:8px 0 14px}
+.doc-preview .document-preview-heading{margin:14px 0 4px;font-weight:700}
+.doc-preview .document-preview-paragraph{margin:0 0 12px}

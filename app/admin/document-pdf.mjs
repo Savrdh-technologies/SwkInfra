@@ -6,6 +6,33 @@ const clean=s=>String(s??'').replace(/₹/g,'INR ').replace(/[–—]/g,'-').rep
 const section=/^(Parties and subject matter|First party|Second party|Vehicle particulars|Employment assignment|Hiring and operational|Fleet operations and financial|Closing terms|Employment and operational|Maintenance and operating|Payment and settlement|Execution and witness)/;
 export const isDocumentHeading=text=>text.length<95&&!text.includes('\n')&&(section.test(text)||(/^\d+\.\s/.test(text)&&! /\.\s{2,}/.test(text)));
 export const splitDocumentLead=text=>{const match=text.match(/^(.{1,72}?\.)\s{2,}([\s\S]+)$/)||text.match(/^(Subject:|To:)\s+([\s\S]+)$/);return match?[match[1],match[2]]:['',text]};
+// Structure original editable clauses without changing their substantive terms.
+export function documentBlocks(body,values){
+ const result=[];
+ for(const original of body){
+  if(isDocumentHeading(original)){result.push({kind:'heading',text:substitute(original,values)});continue}
+  // Explicit template tokens make field breaks safe even when a name/address contains commas.
+  let structured=original;
+  if(/^To: \{\{manager\}\}/.test(original)){
+   structured=original.replace(/, S\/o /g,'\nFather’s name: ').replace(/, DOB: /g,'\nDate of birth: ').replace(/, Aadhaar ending /g,'\nAadhaar ending: ').replace(/, PAN ending /g,'\nPAN ending: ').replace(/, residing at /g,'\nAddress: ');
+  }else if(/^\{\{owner\}\}/.test(original)){
+   structured=original.replace(/^\{\{owner\}\}/,'Name: {{owner}}').replace(/, S\/o /g,'\nFather’s name: ').replace(/, DOB /g,'\nDate of birth: ').replace(/, PAN /g,'\nPAN: ').replace(/, of /g,'\nAddress: ').replace(/(?<=\}\}\.) (?=Email: |He is )/g,'\n').replace(/; mobile: /g,'\nMobile: ');
+  }else if(/^\{\{driverName\}\}/.test(original)){
+   structured=original.replace(/^\{\{driverName\}\}/,'Name: {{driverName}}').replace(/, residing at /g,'\nAddress: ').replace(/, Driving Licence No\. /g,'\nDriving Licence No.: ').replace(/, (?=hereinafter called)/g,',\n');
+  }else if(/^Proposed vehicle:/.test(original)){
+   structured=original.replace(/, \{\{vehicleYear\}\}/g,'\nYear: {{vehicleYear}}').replace(/, \{\{vehicleType\}\}/g,'\nType: {{vehicleType}}').replace(/, current registration /g,'\nCurrent registration: ').replace(/, chassis /g,'\nChassis: ').replace(/, engine /g,'\nEngine: ').replace(/; new registration/g,'\nNew registration').replace(/\. (?=Details to be confirmed)/g,'.\n');
+  }
+  if(structured!==original||original.includes('\n')&&/^(?:To:|\{\{firmName\}\})/.test(original)){
+   result.push({kind:'details',text:substitute(structured,values)});continue;
+  }
+  const [lead,rest]=splitDocumentLead(original);
+  if(lead&&lead!=='To:'){
+   result.push({kind:'heading',text:substitute(lead,values)});
+   result.push({kind:'paragraph',text:substitute(rest,values)});
+  }else result.push({kind:'paragraph',text:substitute(original,values)});
+ }
+ return result;
+}
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
 export function buildDocumentPdf({template,values,body=template.body,reference,date,logo}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
@@ -27,11 +54,11 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  }
  function newPage(){pdf.addPage();header()}
  function ensure(h){if(y+h>LIMIT)newPage()}
- const size=11.4,lh=4.65,gap=2.6;
+ const compact=template.id==='gm-01';const size=compact?10.8:11.1,lh=compact?4.15:4.45,gap=compact?1.9:2.5;
  function measure(word,bold){font('serif',bold?'bold':'normal',size,ink);return pdf.getTextWidth(word)}
- function layout(text,heading){
-  const source=clean(text),[lead,rest]=heading?['',source]:splitDocumentLead(source);
-  const runs=(lead?[{text:lead,bold:true},{text:rest,bold:false}]:[{text:source,bold:heading}]);
+ function layout(text,heading,kind){
+  const source=clean(text);
+  const runs=kind==='details'?source.split('\n').flatMap((l,i,rows)=>{const m=l.match(/^([^:]{1,36}:)\s*(.*)$/);return (m?[{text:m[1],bold:true},{text:m[2],bold:false}]:[{text:l,bold:false}]).concat(i<rows.length-1?[{text:'\n',bold:false}]:[])}):[{text:source,bold:heading}];
   const result=[];let row=[],used=0;const space=measure(' ',false);
   function flush(last){if(row.length)result.push({row,used,last,space});row=[];used=0}
   function wordAdd(word,bold){let w=measure(word,bold);if(w>WIDTH){for(const ch of word){const last=row[row.length-1];if(last?.fragment&&used+measure(ch,bold)<=WIDTH){last.word+=ch;const cw=measure(ch,bold);last.w+=cw;used+=cw}else{if(row.length)flush(false);row=[{word:ch,bold,w:measure(ch,bold),fragment:true}];used=row[0].w}}return}
@@ -42,12 +69,12 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   flush(true);return result;
  }
  function drawParagraph(p){
-  const {rows,heading}=p;
-  const height=rows.length*lh+gap;
+  const {rows,heading,kind}=p;const after=heading?1:gap;
+  const height=rows.length*lh+after;
   if(height<=LIMIT-45)ensure(height);
   for(const item of rows){
    ensure(lh);
-   const {row,used,last,space}=item;const justify=!heading&&!last&&row.length>2;
+   const {row,used,last,space}=item;const justify=kind==='paragraph'&&!last&&row.length>2;
    const extra=justify?Math.min((WIDTH-used)/(row.length-1),space*1.3):0;
    let x=M,run='',runBold=null,runX=M;
    const flushRun=()=>{if(run){font('serif',runBold?'bold':'normal',size,heading?navy:ink);pdf.text(run,runX,y);run=''}};
@@ -58,9 +85,9 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
    });
    flushRun();y+=lh;
   }
-  y+=gap;
+  y+=after;
  }
- const blocks=body.map(original=>({heading:isDocumentHeading(original),rows:layout(substitute(original,values),isDocumentHeading(original))}));
+ const blocks=documentBlocks(body,values).map(b=>({...b,heading:b.kind==='heading',rows:layout(b.text,b.kind==='heading',b.kind)}));
  const rowH=30,cw=(WIDTH-12)/2;
  function signatureLayout(group){
   font('serif','bold',11.3,ink);const names=group.map(([name])=>lines(substitute(name,values),cw));
@@ -79,7 +106,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  for(let i=0;i<blocks.length;i++){
   const p=blocks[i],next=blocks[i+1];
   // Prevent orphaned headings; reserve signatures only with the final text, not an entire section.
-  if(p.heading&&next)ensure(p.rows.length*lh+gap+Math.min(next.rows.length,3)*lh+gap);
+  if(p.heading&&next){let total=0,j=i;while(j<blocks.length&&blocks[j].heading){total+=blocks[j].rows.length*lh+1;j++}if(j<blocks.length)total+=Math.min(blocks[j].rows.length,Math.floor((LIMIT-58)/lh))*lh+gap;ensure(total);y+=0.7}
   if(i===blocks.length-1&&p.rows.length*lh+gap+signatureHeight<215)ensure(p.rows.length*lh+gap+signatureHeight);
   drawParagraph(p);
  }
