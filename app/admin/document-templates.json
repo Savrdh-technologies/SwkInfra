@@ -201,8 +201,8 @@
     ],
     "signatures": [
       [
-        "{{proprietor}}",
-        "Proprietor / First party"
+        "{{manager}}",
+        "For and on behalf of the Firm / General Manager & Authorised Signatory"
       ],
       [
         "{{owner}}",
@@ -257,8 +257,8 @@
     ],
     "signatures": [
       [
-        "{{proprietor}}",
-        "Proprietor / First party"
+        "{{manager}}",
+        "For and on behalf of the Firm / General Manager & Authorised Signatory"
       ],
       [
         "{{owner}}",
@@ -313,8 +313,8 @@
     ],
     "signatures": [
       [
-        "{{proprietor}}",
-        "Proprietor / First party"
+        "{{manager}}",
+        "For and on behalf of the Firm / General Manager & Authorised Signatory"
       ],
       [
         "{{driverName}}",
@@ -369,8 +369,8 @@
     ],
     "signatures": [
       [
-        "{{proprietor}}",
-        "Proprietor / First party"
+        "{{manager}}",
+        "For and on behalf of the Firm / General Manager & Authorised Signatory"
       ],
       [
         "{{owner}}",
@@ -423,8 +423,8 @@
     ],
     "signatures": [
       [
-        "{{proprietor}}",
-        "Proprietor / First party"
+        "{{manager}}",
+        "For and on behalf of the Firm / General Manager & Authorised Signatory"
       ],
       [
         "{{owner}}",

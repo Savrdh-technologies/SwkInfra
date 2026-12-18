@@ -1,8 +1,8 @@
 // Private assets are loaded from organisation-scoped, RLS-protected document profiles.
 // They are never embedded in source code or public static assets.
 export const signingSlots=[
- {id:'signing-proprietor',name:'Roshnee Bano',role:'Proprietor'},
- {id:'signing-manager',name:'Shafik Khan',role:'General Manager'},
+ {id:'signing-proprietor',name:'',role:'Proprietor signature'},
+ {id:'signing-manager',name:'',role:'General Manager signature'},
  {id:'signing-firm-seal',name:'SWK Infra & Logistics',role:'Round firm seal'},
  {id:'signing-proprietor-seal',name:'SWK Infra & Logistics',role:'Proprietor stamp'}
 ];
@@ -19,7 +19,8 @@ export function signingForBlock(name,values,assets={},selection={}){
  const match=matchSignatory(name,values,assets);
  const key=name==='{{proprietor}}'?'proprietor':name==='{{manager}}'?'manager':'';
  const signature=match&&selection[match.key]?match.asset.image:null;
- const sealAsset=key==='proprietor'&&normalise(values.firmName)==='swk infra & logistics'&&['signing-firm-seal','signing-proprietor-seal'].includes(selection.seal)?assets[selection.seal]:null;
+ const sealOwner=selection.manager&&key==='manager'?'manager':(!selection.manager&&selection.proprietor&&key==='proprietor'?'proprietor':'');
+ const sealAsset=sealOwner&&normalise(values.firmName)==='swk infra & logistics'&&['signing-firm-seal','signing-proprietor-seal'].includes(selection.seal)?assets[selection.seal]:null;
  return {signature,seal:isSigningImage(sealAsset?.image)?sealAsset.image:null};
 }
 export function hasSigningAssets(template,values,assets,selection){return template.signatures.some(([name])=>{const a=signingForBlock(name,values,assets,selection);return a.signature||a.seal})}

@@ -122,7 +122,12 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
    group.forEach(([name],j)=>{const x=M+j*(cw+12);
     const a=marks[j];
     function assetImage(src,left,top,maxW,maxH){if(!src)return;const props=pdf.getImageProperties(src);const scale=Math.min(maxW/props.width,maxH/props.height);const w=props.width*scale,h=props.height*scale;pdf.addImage(src,props.fileType,left+(maxW-w)/2,top+(maxH-h)/2,w,h);}
-    if(extra){assetImage(a.signature,x,y,41,23);assetImage(a.seal,x+44,y,34,23);}
+    if(extra){
+     // Cross-sign treatment: the authorised wet-signature image and firm seal overlap diagonally.
+     // Both remain image assets; no synthetic signature or seal is generated.
+     assetImage(a.signature,x+2,y+3,45,24);
+     assetImage(a.seal,x+27,y-2,34,34);
+    }
     const sy=y+extra;
     pdf.setDrawColor(...border);pdf.setLineWidth(.25);pdf.line(x,sy+8,x+cw,sy+8);
     font('serif','bold',11.3,ink);pdf.text(names[j],x,sy+13,{lineHeightFactor:1.1});
