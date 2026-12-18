@@ -7,12 +7,15 @@
     "build": "next build",
     "start": "next start",
     "test:routes": "node scripts/check-routes.mjs",
-    "test:freight": "node scripts/test-freight.mjs"
+    "test:freight": "node scripts/test-freight.mjs",
+    "test:documents": "node scripts/test-documents.mjs"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^0.468.0",
     "next": "16.5.3",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "lucide-react": "^0.468.0"
+    "react-dom": "^19.2.0"
   }
 }

@@ -1,0 +1,443 @@
+[
+  {
+    "id": "gm-01",
+    "group": "gm",
+    "title": "General Manager Appointment Letter",
+    "referencePrefix": "SWK/GM/01/",
+    "body": [
+      "To: {{manager}}, S/o {{managerFather}}, DOB: {{managerDob}}, Aadhaar ending {{managerAadhaarEnd}}, PAN ending {{managerPanEnd}}, residing at {{managerAddress}}",
+      "Dear {{manager}},",
+      "We appoint you as General Manager – Operations & Administration and Authorised Signatory of {{firmName}}, a sole proprietorship of {{proprietor}}, having its registered business address at {{firmAddress}}.",
+      "Appointment.  Effective date: {{effectiveDate}}. You will report directly to the Proprietor and be based at the registered office, with travel as required for business.",
+      "Remuneration.  Gross monthly salary of INR {{salary}} (Rupees {{salaryWords}} only), payable monthly, subject to lawful deductions. Approved business expenses will be reimbursed separately against records.",
+      "Role.  Manage fleet operations, drivers, vendors, customers, documentation, billing, trip administration and compliance. Execute routine business documents in your own signature on behalf of the Firm within the signed delegation.",
+      "Authority.  Routine business expenses and commitments are limited to INR {{authorityLimit}} (Rupees {{authorityWords}} only) per transaction, within an approved budget. Banking requires separate bank approval. Borrowing, guarantees, security creation and disposal of assets are excluded.",
+      "Conditions.  This appointment is subject to the employment agreement, written delegation and limited power of attorney, applicable law and policies. Please sign below to accept."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / approving authority"
+      ],
+      [
+        "{{manager}}",
+        "General Manager / acceptance"
+      ]
+    ]
+  },
+  {
+    "id": "gm-02",
+    "group": "gm",
+    "title": "General Manager Employment Agreement",
+    "referencePrefix": "SWK/GM/02/",
+    "body": [
+      "This agreement is made between {{proprietor}}, sole proprietor of {{firmName}} at {{firmAddress}} (Employer), and {{manager}}, S/o {{managerFather}}, residing at {{managerAddress}} (Employee).",
+      "1. Appointment and pay.  Effective date: {{effectiveDate}}. Designation: General Manager – Operations & Administration and Authorised Signatory. Full-time employment; gross salary INR {{salary}} (Rupees {{salaryWords}} only) per month, payable monthly, subject to lawful deductions.",
+      "2. Duties and reporting.  Manage vehicle deployment, personnel, customers, vendors, trips, compliance records, collections and operational documentation. Maintain accurate daily records and submit monthly operational and financial reports to the Employer.",
+      "3. Work and benefits.  Working hours, weekly rest, leave, statutory benefits and reimbursements will comply with applicable law and written policies. Approved business expenses are separate from salary.",
+      "4. Authority and conduct.  Act only within written authority; expenses and commitments up to INR {{authorityLimit}} (Rupees {{authorityWords}} only) per transaction within approved budgets. No splitting, conflict of interest, personal use of funds, unauthorised borrowing, guarantees, or asset disposal. Keep all business and customer data confidential.",
+      "5. Termination and return.  Either party may give 30 days' written notice or lawful pay in lieu, subject to applicable law. Misconduct is handled through lawful process. On exit, hand over records, funds, keys, seals and access; signing authority ceases as instructed by the Proprietor and relevant third parties are notified.",
+      "6. Governing terms.  Indian law applies. Competent statutory authorities and courts at {{court}}, where jurisdiction exists, remain available. Changes require written agreement; mandatory employment rights prevail."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / approving authority"
+      ],
+      [
+        "{{manager}}",
+        "General Manager / acceptance"
+      ]
+    ]
+  },
+  {
+    "id": "gm-03",
+    "group": "gm",
+    "title": "Authorised Signatory Letter",
+    "referencePrefix": "SWK/GM/03/",
+    "body": [
+      "To Whom It May Concern",
+      "I, {{proprietor}}, sole proprietor of {{firmName}}, having its business address at {{firmAddress}}, hereby designate {{manager}}, S/o {{managerFather}}, DOB: {{managerDob}}, Aadhaar ending {{managerAadhaarEnd}}, PAN ending {{managerPanEnd}}, residing at {{managerAddress}}, as General Manager and Authorised Signatory of the Firm, effective from the date written below.",
+      "Permitted documents.  Routine vehicle attachment and hiring, fleet management, driver employment, operation and maintenance agreements; quotations, work orders, invoices, receipts, delivery and trip records; vendor and customer communications; and ordinary correspondence with banks and authorities, subject to applicable requirements.",
+      "Limit.  Financial commitments and operating expenses shall not exceed INR {{authorityLimit}} (Rupees {{authorityWords}} only) per transaction, within approved budgets. Transactions may not be split. Anything above that limit requires prior written approval of the Proprietor.",
+      "Restrictions.  No new borrowing, guarantee, mortgage, hypothecation, asset sale, change of ownership, third-party loan/borrower signature or delegation of signing authority. Bank payment authority and statutory filings require separate acceptance/registration as applicable.",
+      "Validity.  Effective date: {{effectiveDate}}. Valid until lawfully revoked, expired or terminated; written notice of revocation shall be provided to relevant parties. All signatures shall be in the GM’s own name, for and on behalf of the Firm."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / approving authority"
+      ],
+      [
+        "{{manager}}",
+        "General Manager / acceptance"
+      ]
+    ]
+  },
+  {
+    "id": "gm-04",
+    "group": "gm",
+    "title": "Limited Power of Attorney",
+    "referencePrefix": "SWK/GM/04/",
+    "body": [
+      "I, {{proprietor}}, sole proprietor of {{firmName}} at {{firmAddress}} (Principal), appoint {{manager}}, S/o {{managerFather}}, DOB: {{managerDob}}, Aadhaar ending {{managerAadhaarEnd}}, PAN ending {{managerPanEnd}}, residing at {{managerAddress}} (Attorney) to act for and on my behalf for the limited business purposes set out below.",
+      "1. Powers.  Sign routine transport, attachment, hiring, fleet, driver employment, maintenance, customer and vendor agreements; issue invoices, quotations and receipts; handle trip and compliance records; represent the Firm in routine correspondence and administrative matters, subject to applicable rules.",
+      "2. Limit.  Only within an approved budget, the Attorney may incur operating expenses and commitments up to INR {{authorityLimit}} (Rupees {{authorityWords}} only) per transaction. No splitting of connected transactions. Higher commitments need prior written approval.",
+      "3. Exclusions.  No borrowing, guarantee, creation of charge or lien, transfer or sale of assets, change in ownership, sub-delegation or execution for a third-party vehicle owner or borrower. No bank account transaction unless separately authorised and accepted by the bank. No personal or prohibited use.",
+      "4. Execution and records.  Sign in the Attorney’s own name expressly for the Principal trading as {{firmName}}. Keep complete records, account for funds and disclose conflicts. The Principal confirms lawful acts within this authority only.",
+      "5. Duration and revocation.  Effective: {{effectiveDate}}. Revocable in writing and terminates as applicable under law, including on cessation of appointment. Notify affected third parties without delay. This instrument confers no ownership interest and is subject to mandatory legal and regulatory requirements.",
+      "Execution and witness details",
+      "To be completed at the time of execution. Confirm the applicable Madhya Pradesh stamp duty, registration and authentication requirements before signing.",
+      "Legal framework: Indian Contract Act, 1872 (agency provisions), and Powers-of-Attorney Act, 1882, section 2. This draft must be checked against the intended powers and applicable Madhya Pradesh execution requirements."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / approving authority"
+      ],
+      [
+        "{{manager}}",
+        "General Manager / acceptance"
+      ],
+      [
+        "Witness 1",
+        "Name / address / date"
+      ],
+      [
+        "Witness 2",
+        "Name / address / date"
+      ],
+      [
+        "Notarial / registration endorsement",
+        "Where applicable"
+      ]
+    ]
+  },
+  {
+    "id": "gm-05",
+    "group": "gm",
+    "title": "Delegation of Powers",
+    "referencePrefix": "SWK/GM/05/",
+    "body": [
+      "Issued by {{proprietor}}, Proprietor, to {{manager}}, General Manager and Authorised Signatory of {{firmName}}. Effective date: {{effectiveDate}}.",
+      "1. Routine operational authority.  Manage vehicle attachment and deployment, drivers, fleet maintenance, customer bookings, vendor procurement, invoices, receipts, statutory paperwork and operational correspondence.",
+      "2. Financial authority.  Authorize operating expenses and binding commercial commitments up to INR {{authorityLimit}} (Rupees {{authorityWords}} only) per transaction, inclusive of taxes, within an approved budget. For multi-period contracts use the total committed amount; connected transactions must be aggregated. No approval by artificial splitting.",
+      "3. Written approval required.  Any expense or commitment above the limit, outside budget, related-party transaction or material amendment requires prior written Proprietor approval. Borrowing, guarantees, purchase/sale of vehicles or property, security creation and new bank facilities remain reserved to the Proprietor.",
+      "4. Payment controls.  Record invoices, receipts and approvals; use the Firm’s designated accounts only. Bank transactions require separate bank-approved mandate and limits. Do not share credentials, OTPs or use blank signed cheques. Reconcile cash and bank accounts regularly.",
+      "5. Reporting and oversight.  Submit monthly accounts, trip summaries, receipts, outstanding commitments and compliance status to the Proprietor. Immediately report anomalies, incidents and conflicts. Authority is revocable; statutory and lender conditions override this delegation."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / approving authority"
+      ],
+      [
+        "{{manager}}",
+        "General Manager / acceptance"
+      ]
+    ]
+  },
+  {
+    "id": "gm-06",
+    "group": "gm",
+    "title": "Bank Account Operation Authorisation",
+    "referencePrefix": "SWK/GM/06/",
+    "body": [
+      "To: The Branch Manager\nBank: {{bankName}}   Branch: {{bankBranch}}\nCurrent account number: {{bankAccount}}",
+      "Subject: Request to register General Manager as authorised signatory",
+      "I, {{proprietor}}, sole proprietor of {{firmName}}, located at {{firmAddress}}, request you to register {{manager}}, S/o {{managerFather}}, DOB {{managerDob}}, Aadhaar ending {{managerAadhaarEnd}}, PAN ending {{managerPanEnd}}, as authorised signatory for the above account.",
+      "Requested scope.  Routine account enquiries, submissions, statements, cheques and electronic business payments, subject to the bank’s accepted mandate, KYC and facility rules.",
+      "Requested limit.  Single signatory business transactions up to INR {{authorityLimit}} (Rupees {{authorityWords}} only) per transaction, within approved budgets and subject to any lower limit imposed by the bank. Larger payments require prior Proprietor approval and the bank-prescribed authorisation process.",
+      "Excluded powers.  No borrowing, overdraft creation or enhancement, guarantee, lien or security creation, account closure, account ownership change, mandate changes, or delegation. No transaction authority becomes effective until accepted by the bank.",
+      "Please provide your prescribed mandate and documents required to activate these powers. I acknowledge that ownership and responsibilities remain with me and will notify the bank promptly of revocation or changes."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / approving authority"
+      ],
+      [
+        "{{manager}}",
+        "General Manager / acceptance"
+      ]
+    ]
+  },
+  {
+    "id": "vehicle-01",
+    "group": "vehicle",
+    "title": "Vehicle Attachment & Hiring Agreement",
+    "referencePrefix": "SWK/AGR/01/",
+    "body": [
+      "Parties and subject matter",
+      "First party — The Firm",
+      "{{firmName}}\nConstitution: Sole proprietorship; proprietor {{proprietor}} (PAN: {{firmPan}}).\nActivity: Road Transport & Logistics Services; NIC 49231 – Motorised road freight transport.\nBusiness address: {{firmAddress}}.\nUdyam: {{udyam}}; registered {{udyamDate}}; Micro Enterprise.\nContact: {{firmPhone}}; {{firmEmail}}. Hereinafter called the Firm.",
+      "Second party — The Owner",
+      "{{owner}}, S/o {{ownerFather}}, DOB {{ownerDob}}, PAN {{ownerPan}}, of {{ownerAddress}}. Email: {{ownerEmail}}; mobile: {{ownerPhone}}. He is the proposed purchaser/borrower, hereinafter called the Owner only upon lawful acquisition of the vehicle.",
+      "Vehicle particulars",
+      "Proposed vehicle: {{vehicleModel}}, {{vehicleYear}}, {{vehicleType}}, current registration {{registration}}, chassis {{chassis}}, engine {{engine}}; new registration, if changed: {{newRegistration}}. Details to be confirmed against the original RC.",
+      "1. Purpose and title",
+      "The Owner offers the vehicle for attachment to the Firm for lawful goods transport. The Firm accepts it for commercial deployment only. This is not a sale, ownership transfer, partnership, loan assignment or authority to pledge the vehicle.",
+      "2. Conditions before activation",
+      "No commercial operation or handover under this agreement shall begin until lawful ownership/registration, financier clearance or written consent as applicable, valid commercial insurance endorsed for the actual owner and use, permit, fitness, PUC, taxes and driver eligibility are verified. {{activationNote}}",
+      "Hiring and operational conditions",
+      "3. Term and exclusivity",
+      "Effective activation date: {{effectiveDate}}; initial term: {{termMonths}} months. Exclusivity: {{exclusivity}}. The Owner shall not attach the vehicle elsewhere contrary to the chosen option. Renewal requires written consent.",
+      "4. Handover",
+      "Parties shall sign a handover record with keys, odometer, condition/photographs, tyres, inventory, RC/permit/insurance copies and existing defects. No original title or bank document is surrendered except where legally necessary against receipt.",
+      "5. Hiring terms",
+      "The Firm shall arrange trips and qualified drivers. Hiring compensation, expenses, settlement and EMI contributions shall be governed only by the signed Payment and EMI Responsibility Agreement; no guaranteed trip volume or revenue is implied.",
+      "6. Vehicle availability",
+      "The Owner will disclose restrictions, liens, defects and notices immediately; the Firm shall use the vehicle solely for approved lawful transport, within capacity and permit limits. Neither party may sell, sub-lease, mortgage or transfer possession beyond authorised use without required consent.",
+      "7. Loss, liability and insurance",
+      "Each party bears proven loss caused by its own breach, negligence or unlawful conduct, subject to applicable law and insurance. No clause excludes third-party statutory rights. Notify the other party, police, lender and insurer as applicable; cooperate with claims and mitigation.",
+      "8. Termination and return",
+      "Either party may terminate on 30 days' written notice; a material breach may be cured within 7 days of notice where curable. Illegal use, safety risk or lender direction permits immediate suspension. Return the vehicle and inventory peacefully against a signed condition report; reconcile undisputed amounts within 15 days. No unlawful detention or repossession.",
+      "Closing terms and execution",
+      "9. Order of documents",
+      "Read this agreement with the companion signed SWK agreements. Payment and EMI Responsibility Agreement controls commercial settlement; Vehicle Operation & Maintenance Agreement controls allocated costs; the Driver Employment Agreement governs employment. Mandatory law and lender/insurance conditions prevail. No double deduction or recovery.",
+      "10. Disputes and amendments",
+      "Indian law governs. Parties will attempt written resolution for 15 days; thereafter either may approach a competent court at {{court}}, where jurisdiction lawfully exists. Mandatory statutory fora and lender/insurer remedies remain unaffected. Amendments must be signed; no waiver of mandatory law. Notices go to the stated addresses or notified email.",
+      "The parties confirm that they have read, understood and voluntarily accepted the completed terms, and acknowledge receipt of a signed copy."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / First party"
+      ],
+      [
+        "{{owner}}",
+        "Proposed owner / borrower"
+      ],
+      [
+        "Witness 1",
+        "Name / address / date"
+      ],
+      [
+        "Witness 2",
+        "Name / address / date"
+      ]
+    ]
+  },
+  {
+    "id": "vehicle-02",
+    "group": "vehicle",
+    "title": "Fleet Management Agreement",
+    "referencePrefix": "SWK/AGR/02/",
+    "body": [
+      "Parties and subject matter",
+      "First party — The Firm",
+      "{{firmName}}\nConstitution: Sole proprietorship; proprietor {{proprietor}} (PAN: {{firmPan}}).\nActivity: Road Transport & Logistics Services; NIC 49231 – Motorised road freight transport.\nBusiness address: {{firmAddress}}.\nUdyam: {{udyam}}; registered {{udyamDate}}; Micro Enterprise.\nContact: {{firmPhone}}; {{firmEmail}}. Hereinafter called the Firm.",
+      "Second party — The Owner",
+      "{{owner}}, S/o {{ownerFather}}, DOB {{ownerDob}}, PAN {{ownerPan}}, of {{ownerAddress}}. Email: {{ownerEmail}}; mobile: {{ownerPhone}}. He is the proposed purchaser/borrower, hereinafter called the Owner only upon lawful acquisition of the vehicle.",
+      "Vehicle particulars",
+      "Proposed vehicle: {{vehicleModel}}, {{vehicleYear}}, {{vehicleType}}, current registration {{registration}}, chassis {{chassis}}, engine {{engine}}; new registration, if changed: {{newRegistration}}. Details to be confirmed against the original RC.",
+      "1. Scope",
+      "The Firm manages dispatch, customer bookings, rate negotiation, trip allocation, driver scheduling, loading coordination, GPS tracking, customer collections, documentation and operating reports for the attached vehicle. The Firm is not the owner or lender.",
+      "2. Activation and authority",
+      "No commercial operation or handover under this agreement shall begin until lawful ownership/registration, financier clearance or written consent as applicable, valid commercial insurance endorsed for the actual owner and use, permit, fitness, PUC, taxes and driver eligibility are verified. {{activationNote}} The Owner authorises these limited operational functions, not borrowing, refinancing, title transfer or creation of security.",
+      "Fleet operations and financial records",
+      "3. Driver deployment",
+      "The Firm will assign suitably licensed drivers from its workforce and maintain duty rosters, verification and payroll. {{owner}} is not required to drive; he will be the vehicle’s proposed owner/borrower, while the Firm will assign its own eligible driver. The Firm may change drivers for safety or business reasons subject to lawful requirements.",
+      "4. Bookings and compliance",
+      "The Firm will verify consignment description, applicable permits, loading weights, trip documents, tax/e-way bill documentation where required, proof of delivery and carrier registration/goods receipts where applicable under the Carriage by Road Act, 2007. Refuse unsafe or prohibited loads.",
+      "5. Tracking and records",
+      "Maintain daily trip records: booking reference, route, km, freight, cash advances, fuel, toll and proof of delivery. GPS information may be used for safety, tracking and operations, with notice to drivers and reasonable access controls.",
+      "6. Service charges and reports",
+      "Management fee: as selected in Agreement 05; no additional undisclosed fee. Firm will provide a monthly statement by the 5th of the following month with collected freight, receivables, authorised expenses, hire/fee and EMI allocation. Owner may inspect supporting transaction records on reasonable notice.",
+      "7. Collections",
+      "Customer invoices and collections shall be recorded transparently. Neither party shall divert receipts, misstate bookings or deduct unapproved expenditure. The Firm will identify the contracting carrier and issue compliant documentation; customer credit risk is allocated under Agreement 05.",
+      "8. Operational incidents",
+      "Notify the Owner promptly of breakdown, accident, theft, seizure, overdue permits or lender/insurer notices. Suspend unsafe operations; emergency action must protect persons and property. Responsibility for cost and repairs is governed by Agreement 04.",
+      "Closing terms and execution",
+      "9. Term and termination",
+      "Effective with Agreement 01 and ends with its termination unless lawfully renewed. Either may suspend in case of non-compliance, safety risk or lender order. Cooperate in return of vehicle, trip records and settlement; confidential records remain protected.",
+      "10. Document priority and disputes",
+      "Read this agreement with the companion signed SWK agreements. Payment and EMI Responsibility Agreement controls commercial settlement; Vehicle Operation & Maintenance Agreement controls allocated costs; the Driver Employment Agreement governs employment. Mandatory law and lender/insurance conditions prevail. No double deduction or recovery. Indian law governs. Parties will attempt written resolution for 15 days; thereafter either may approach a competent court at {{court}}, where jurisdiction lawfully exists. Mandatory statutory fora and lender/insurer remedies remain unaffected. Amendments must be signed; no waiver of mandatory law. Notices go to the stated addresses or notified email.",
+      "The parties confirm that they have read, understood and voluntarily accepted the completed terms, and acknowledge receipt of a signed copy."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / First party"
+      ],
+      [
+        "{{owner}}",
+        "Proposed owner / borrower"
+      ],
+      [
+        "Witness 1",
+        "Name / address / date"
+      ],
+      [
+        "Witness 2",
+        "Name / address / date"
+      ]
+    ]
+  },
+  {
+    "id": "vehicle-03",
+    "group": "vehicle",
+    "title": "Driver Employment Agreement",
+    "referencePrefix": "SWK/AGR/03/",
+    "body": [
+      "Parties and subject matter",
+      "First party — The Firm",
+      "{{firmName}}\nConstitution: Sole proprietorship; proprietor {{proprietor}} (PAN: {{firmPan}}).\nActivity: Road Transport & Logistics Services; NIC 49231 – Motorised road freight transport.\nBusiness address: {{firmAddress}}.\nUdyam: {{udyam}}; registered {{udyamDate}}; Micro Enterprise.\nContact: {{firmPhone}}; {{firmEmail}}. Hereinafter called the Firm.",
+      "Second party — The Driver",
+      "{{driverName}}, residing at {{driverAddress}}, Driving Licence No. {{driverLicence}}, hereinafter called the Driver.",
+      "Employment assignment",
+      "Employment start: {{effectiveDate}}; primary reporting location: {{place}}; assigned vehicle(s): as directed by the Firm. Proposed vehicle {{registration}}, subject to lawful activation.",
+      "1. Appointment",
+      "The Firm employs the Driver as a commercial goods vehicle driver. The Driver reports to the designated fleet supervisor and may be assigned lawful routes and vehicles suitable to their licence. {{owner}}, proposed vehicle owner and borrower, is not the driver or employer under this agreement; the Firm shall appoint and supervise the actual driver.",
+      "2. Credentials",
+      "Before deployment, the Firm shall verify identity, effective driving licence for the vehicle class, eligibility, fitness and any required endorsements or training. The Driver shall immediately report suspension, expiry, medical incapacity or disqualification.",
+      "Employment and operational duties",
+      "3. Compensation",
+      "Monthly gross wage INR {{driverWage}}; trip allowance INR {{driverAllowance}} per {{allowanceUnit}}; overtime at applicable statutory rates; wage payment date {{wageDate}}. Pay at least applicable minimum wages, issue wage records and make only lawful deductions. Reimburse approved trip costs against records; statutory benefits and contributions apply as required.",
+      "4. Duty and rest",
+      "The Firm will schedule duty, rest intervals, weekly rest, leave and overtime under applicable labour and safety law. The Driver must not drive while fatigued or impaired and may refuse unsafe or unlawful assignments without retaliation. Maintain trip and duty hours logs.",
+      "5. Safety and conduct",
+      "Follow speed limits, vehicle capacity, safe loading, permits and traffic rules; no intoxication, unauthorised passenger, dangerous driving, unauthorised goods, diversion, cash misuse or unapproved substitute driver. Check tyres, brakes, lamps and fluids before each trip.",
+      "6. Trip records and cash",
+      "Record route, odometer, fuel, toll, advances, expenses and delivery evidence. Submit receipts and reconcile advances on return. Do not sign false records or collect customer cash without authorisation. Report defects and any incident immediately.",
+      "7. Accident and protection",
+      "Protect life first, seek emergency assistance, inform police and supervisor as legally required, and cooperate with insurer. The Firm will maintain applicable employee/driver protection, insurance and statutory compensation obligations. No blanket employee liability or automatic wage deduction for damage, accident or challan.",
+      "8. Privacy and property",
+      "GPS monitoring is limited to legitimate fleet operations and safety. Safeguard customer data, documents, vehicle and keys. Return Firm property upon reassignment or separation; retain lawful employment documents and personal belongings.",
+      "Closing terms and execution",
+      "9. Leave, discipline and termination",
+      "Leave and benefits follow applicable employment law and agreed policy. Notice: {{driverNotice}} days by either party, subject to mandatory requirements. Serious misconduct may invite lawful disciplinary action after due process. Pay accrued wages and lawful dues on separation; statutory worker remedies are not waived.",
+      "10. Declarations and disputes",
+      "The Driver confirms the credentials supplied are accurate and the terms have been explained in a language understood. Employment disputes may be taken to applicable labour authorities or competent courts. Indian law and all mandatory employment protections prevail. Amendments must be in writing.",
+      "The parties confirm that they have read, understood and voluntarily accepted the completed terms, and acknowledge receipt of a signed copy."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / First party"
+      ],
+      [
+        "{{driverName}}",
+        "Driver / employee"
+      ],
+      [
+        "Witness 1",
+        "Name / address / date"
+      ],
+      [
+        "Witness 2",
+        "Name / address / date"
+      ]
+    ]
+  },
+  {
+    "id": "vehicle-04",
+    "group": "vehicle",
+    "title": "Vehicle Operation & Maintenance Agreement",
+    "referencePrefix": "SWK/AGR/04/",
+    "body": [
+      "Parties and subject matter",
+      "First party — The Firm",
+      "{{firmName}}\nConstitution: Sole proprietorship; proprietor {{proprietor}} (PAN: {{firmPan}}).\nActivity: Road Transport & Logistics Services; NIC 49231 – Motorised road freight transport.\nBusiness address: {{firmAddress}}.\nUdyam: {{udyam}}; registered {{udyamDate}}; Micro Enterprise.\nContact: {{firmPhone}}; {{firmEmail}}. Hereinafter called the Firm.",
+      "Second party — The Owner",
+      "{{owner}}, S/o {{ownerFather}}, DOB {{ownerDob}}, PAN {{ownerPan}}, of {{ownerAddress}}. Email: {{ownerEmail}}; mobile: {{ownerPhone}}. He is the proposed purchaser/borrower, hereinafter called the Owner only upon lawful acquisition of the vehicle.",
+      "Vehicle particulars",
+      "Proposed vehicle: {{vehicleModel}}, {{vehicleYear}}, {{vehicleType}}, current registration {{registration}}, chassis {{chassis}}, engine {{engine}}; new registration, if changed: {{newRegistration}}. Details to be confirmed against the original RC.",
+      "1. Operational scope",
+      "The Firm supervises trips, driver coordination, daily safety checks, maintenance scheduling and breakdown response. The Owner retains title and is to cooperate in statutory renewals. Activation remains subject to Agreement 01 and lender/insurance conditions.",
+      "2. Cost matrix",
+      "Complete before activation. Firm pays initially: diesel, toll/FASTag, driver wages and approved trip advances. Owner pays initially: loan EMI, insurance renewal, permit/fitness/PUC, road tax, scheduled major servicing and tyres, unless expressly changed in the signed schedule below. Reimbursement from freight only as expressly agreed in Agreement 05.",
+      "Maintenance and operating costs",
+      "3. Maintenance schedule",
+      "The Firm will conduct daily checks and report due servicing; use manufacturer-recommended service intervals and competent workshops. Owner to approve major repair quotes above INR {{majorRepairLimit}} within {{repairHours}} hours. Keep invoices, kilometre logs and service records.",
+      "4. Emergency work",
+      "The Firm may arrange necessary emergency work up to INR {{emergencyLimit}} to prevent danger or greater loss, with prompt notification and receipts. Higher cost requires approval except immediate measures legally necessary to protect life/property. No unsafe vehicle may be dispatched.",
+      "5. Hand-over inspection",
+      "Record odometer ______ km, fuel level ______, tyre condition ______, existing damage ______, keys/documents/tools ______. Attach jointly signed photos and workshop inspection; pre-existing defects are not automatically chargeable to the Firm.",
+      "6. Cost allocation variations",
+      "Routine service/consumables: ________; tyre replacement: ________; major repairs: ________; towing: ________; insurance deductible: ________; GPS/FASTag: ________. If blanks are not altered and initialled, clause 2 applies to specified items; unallocated expenses require written agreement. No double recovery.",
+      "7. Accidents and claims",
+      "Stop and secure the vehicle, obtain necessary medical assistance, inform police and insurer as required, and preserve evidence. Do not admit liability or settle without proper authority. Owner and Firm shall cooperate with survey, repair approval and lender directions.",
+      "8. Breakdown, downtime, penalties",
+      "No dispatch during unsafe condition. Notify the Owner and arrange safe recovery. Downtime and lost revenue follow Agreement 05; each party bears penalties arising from its proven breach, without overriding statutory liability. Driver pay deductions only if lawful.",
+      "Closing terms and execution",
+      "9. Inspection and return",
+      "Owner may inspect on reasonable notice without disrupting lawful trips. At termination, jointly record condition, odometer, keys and documents; normal wear is not damage. Reconcile supported expenses and repairs under Agreement 05. No lien over vehicle except a lawful right.",
+      "10. Liability and dispute",
+      "Read this agreement with the companion signed SWK agreements. Payment and EMI Responsibility Agreement controls commercial settlement; Vehicle Operation & Maintenance Agreement controls allocated costs; the Driver Employment Agreement governs employment. Mandatory law and lender/insurance conditions prevail. No double deduction or recovery. Indian law governs. Parties will attempt written resolution for 15 days; thereafter either may approach a competent court at {{court}}, where jurisdiction lawfully exists. Mandatory statutory fora and lender/insurer remedies remain unaffected. Amendments must be signed; no waiver of mandatory law. Notices go to the stated addresses or notified email.",
+      "The parties confirm that they have read, understood and voluntarily accepted the completed terms, and acknowledge receipt of a signed copy."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / First party"
+      ],
+      [
+        "{{owner}}",
+        "Proposed owner / borrower"
+      ],
+      [
+        "Witness 1",
+        "Name / address / date"
+      ],
+      [
+        "Witness 2",
+        "Name / address / date"
+      ]
+    ]
+  },
+  {
+    "id": "vehicle-05",
+    "group": "vehicle",
+    "title": "Payment and EMI Responsibility Agreement",
+    "referencePrefix": "SWK/AGR/05/",
+    "body": [
+      "Parties and subject matter",
+      "First party — The Firm",
+      "{{firmName}}\nConstitution: Sole proprietorship; proprietor {{proprietor}} (PAN: {{firmPan}}).\nActivity: Road Transport & Logistics Services; NIC 49231 – Motorised road freight transport.\nBusiness address: {{firmAddress}}.\nUdyam: {{udyam}}; registered {{udyamDate}}; Micro Enterprise.\nContact: {{firmPhone}}; {{firmEmail}}. Hereinafter called the Firm.",
+      "Second party — The Owner",
+      "{{owner}}, S/o {{ownerFather}}, DOB {{ownerDob}}, PAN {{ownerPan}}, of {{ownerAddress}}. Email: {{ownerEmail}}; mobile: {{ownerPhone}}. He is the proposed purchaser/borrower, hereinafter called the Owner only upon lawful acquisition of the vehicle.",
+      "Vehicle particulars",
+      "Proposed vehicle: {{vehicleModel}}, {{vehicleYear}}, {{vehicleType}}, current registration {{registration}}, chassis {{chassis}}, engine {{engine}}; new registration, if changed: {{newRegistration}}. Details to be confirmed against the original RC.",
+      "1. Proposed finance",
+      "Indicative purchase price: ₹{{purchasePrice}}; proposed loan: ₹{{loanAmount}}; indicative margin: ₹{{marginAmount}}, excluding transfer, taxes, insurance and other charges. Actual lender, sanctioned amount and terms remain subject to written approval. {{financeNote}}",
+      "2. Borrower and lender",
+      "The actual borrower alone (and any co-borrower/guarantor named in lender documents) remains liable to lender as contracted. The Firm is not a lender-facing guarantor, borrower or substitute debtor by this agreement. No EMI arrangement changes lender rights, credit reporting, hypothecation or repossession rights.",
+      "Payment and settlement arrangements",
+      "3. Commercial option (select one and initial)",
+      "A. Proposed fixed hire (confirm and initial) INR {{fixedHire}} per month, payable by {{hireDue}} date, independent of freight collections, subject only to agreed downtime formula ________. OR B. Revenue share: Owner {{ownerShare}}%, Firm {{firmShare}}% of net realised freight as defined below. Fill one option only; strike out the other. No payment obligation begins without a completed option.",
+      "4. EMI payment method (select one)",
+      "A. Proposed arrangement: {{owner}} pays lender independently from SWK hire receipts, subject to signed confirmation. OR B. Firm remits INR {{emiContribution}} monthly (maximum agreed contribution) directly to lender/account designated with lender’s written approval, credited against hire/share, by ____ before due date. Any shortfall, penalty, residual debt and EMI remain Owner's lender-facing responsibility. Firm shall honour its selected contractual contribution.",
+      "5. Settlement waterfall",
+      "Realised freight = verified receipts excluding GST collected for remittance. In option B, deduct only authorised evidenced operating costs (Agreement 04) and approved reserves ₹______; distribute net realised freight in agreed shares. In option A, no operating-cost deduction from fixed hire except written authorised adjustments. Approved EMI remittance is credited once against Owner's dues; surplus balance paid by ____ date.",
+      "6. Shortfall, downtime and credit",
+      "Uncollected customer freight is shown separately and excluded from option B until collected; option A fixed hire remains payable as agreed. No implied guarantee of earnings. If contribution is overdue, Firm shall promptly notify Owner; Owner must ensure lender receives full EMI regardless of disputes. No diversion of funds or duplicate EMI deduction.",
+      "7. Records and bank details",
+      "Lender: {{lender}}; loan account (last 4 digits) {{loanLast4}}; EMI INR {{emi}}; due date {{emiDue}}; tenure {{tenure}} months; Owner account/IFSC (verified separately) __________. Monthly statement by 5th, objection within 7 days, undisputed balance by ____ date. Bank receipts to be shared promptly; taxes/TDS/GST as legally applicable.",
+      "Closing terms and execution",
+      "8. Default and exit",
+      "Written notice and 7-day cure for curable contractual default; suspend operation if lender directs, or safety/legal requirements fail. Termination does not cancel loan or accrued dues. Reconcile undisputed sums within 15 days; return vehicle under Agreement 01 without unlawful retention.",
+      "9. Priority and disputes",
+      "This agreement controls financial settlement among the parties; lender documents and mandatory law prevail. Indian law governs. Parties will attempt written resolution for 15 days; thereafter either may approach a competent court at {{court}}, where jurisdiction lawfully exists. Mandatory statutory fora and lender/insurer remedies remain unaffected. Amendments must be signed; no waiver of mandatory law. Notices go to the stated addresses or notified email.",
+      "The parties confirm that they have read, understood and voluntarily accepted the completed terms, and acknowledge receipt of a signed copy."
+    ],
+    "signatures": [
+      [
+        "{{proprietor}}",
+        "Proprietor / First party"
+      ],
+      [
+        "{{owner}}",
+        "Proposed owner / borrower"
+      ],
+      [
+        "Witness 1",
+        "Name / address / date"
+      ],
+      [
+        "Witness 2",
+        "Name / address / date"
+      ]
+    ]
+  }
+]
