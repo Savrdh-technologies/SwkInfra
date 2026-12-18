@@ -1,5 +1,6 @@
-export const moduleRoutes={'Overview':'','Bookings & Trips':'bookings','Fleet Management':'fleet','Driver Management':'drivers','Equipment & JCB':'equipment','Customers':'customers','Vehicle Partners':'partners','Materials & Projects':'projects','Fuel & Maintenance':'maintenance','Finance & Billing':'finance','Staff & Roles':'staff','Website Enquiries':'enquiries','Reports':'reports','Settings':'settings'};
+export const moduleRoutes={'Overview':'','Bookings & Trips':'bookings','Freight Calculator':'freight','Fleet Management':'fleet','Driver Management':'drivers','Equipment & JCB':'equipment','Customers':'customers','Vehicle Partners':'partners','Materials & Projects':'projects','Fuel & Maintenance':'maintenance','Finance & Billing':'finance','Staff & Roles':'staff','Website Enquiries':'enquiries','Reports':'reports','Settings':'settings'};
 export const configs={
+'Freight Calculator':{description:'Calculate trip economics and customer quotations.',singular:'Quotation'},
 'Bookings & Trips':{description:'Create and coordinate freight bookings, assigned vehicles and trip status.',singular:'Booking',statuses:['Booked','On Trip','Completed','Cancelled']},
 'Fleet Management':{description:'Track vehicle type, assignment, availability and service requirements.',singular:'Vehicle',statuses:['Available','On Trip','Maintenance']},
 'Driver Management':{description:'Maintain driver references and duty assignments.',singular:'Driver',statuses:['Available','On Duty','Off Duty'],extra:'Licence / document reference'},

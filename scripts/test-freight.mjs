@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {calculateFreight,defaults} from '../app/admin/freight-math.mjs';
+const inputs={...defaults,loadedKm:'400',emptyKm:'400',loadedMileage:'4',emptyMileage:'5',dieselPrice:'95',tollOut:'1500',tollReturn:'1500',days:'2',driverDay:'1000',maintenanceKm:'2',tyreKm:'1',fixedMonthly:'25000',monthlyKm:'8000',loading:'1000',profitPercent:'20'};
+const c=calculateFreight(inputs);
+assert(c.valid);assert.equal(c.fuel,17100);assert.equal(c.km,800);assert.equal(c.total,28000);assert.equal(c.recommended,35000);assert.equal(c.profit,7000);assert.equal(c.margin,20);
+const commission=calculateFreight({...inputs,commissionPercent:'5'});assert.equal(commission.recommended,37400);assert(Math.abs(commission.profit-(37400-1870-28000))<.001);
+const quote=calculateFreight({...inputs,customFreight:'25000',taxAmount:'1000'});assert.equal(quote.profit,-3000);assert.equal(quote.invoice,26000);
+assert(!calculateFreight({...inputs,emptyMileage:'0'}).valid);
+assert(!calculateFreight({...inputs,commissionPercent:'90'}).valid);
+assert(!calculateFreight({...inputs,monthlyKm:'0'}).valid);
+assert(!calculateFreight({...inputs,dieselPrice:'-1'}).valid);
+assert(calculateFreight({...inputs,emptyKm:'0',emptyMileage:''}).valid);
+console.log('PASS: freight calculation, commission, loss, tax separation, validation and empty-return logic');

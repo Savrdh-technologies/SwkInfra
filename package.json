@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:routes": "node scripts/check-routes.mjs"
+    "test:routes": "node scripts/check-routes.mjs",
+    "test:freight": "node scripts/test-freight.mjs"
   },
   "dependencies": {
     "next": "16.5.3",
