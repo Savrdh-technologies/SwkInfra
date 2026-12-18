@@ -120,3 +120,4 @@
 .doc-preview .preview-letterhead small{color:#a57017}
 .doc-preview .preview-paper{font-family:Georgia,'Times New Roman',serif}
 .doc-preview .document-preview-heading{font-weight:700;color:#0c1e37}
+.document-preview-footer{border-top:1px solid #c59026;margin-top:32px;padding-top:9px;text-align:center;color:#69645d;font-size:11px;overflow-wrap:anywhere}

@@ -8,10 +8,15 @@ export const isDocumentHeading=text=>text.length<95&&!text.includes('\n')&&(sect
 export function buildDocumentPdf({template,values,body=template.body,reference,date,logo}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
  for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
- const W=210,M=17,R=W-M,WIDTH=R-M,LIMIT=275;let y=0;
+ const W=210,M=17,R=W-M,WIDTH=R-M;let y=0;
  const navy=[12,30,55],gold=[197,144,38],ink=[24,24,21],muted=[99,96,90],border=[158,156,150];
  const font=(family,style,size,color)=>{pdf.setFont(family==='serif'?'SWKSerif':family,style);pdf.setFontSize(size);pdf.setTextColor(...color)};
  function lines(text,width){return clean(text).split('\n').flatMap(s=>pdf.splitTextToSize(s||' ',width))}
+ const contact=[values.firmAddress,values.firmPhone,values.firmEmail].filter(Boolean).join(' | ');
+ font('serif','normal',9,muted);
+ const contactLines=contact?lines(contact,WIDTH):[];
+ const footerRule=contactLines.length?281-contactLines.length*3.8:281;
+ const LIMIT=footerRule-6;
  function header(){
   if(logo)pdf.addImage(logo,'JPEG',M,11,38,10.5);else{font('helvetica','bolditalic',24,gold);pdf.text('SWK',M,20)}
   font('helvetica','bold',12.7,navy);const firm=lines((values.firmName||'SWK Infra & Logistics').toUpperCase(),WIDTH-45);let h=14.7;pdf.text(firm,R,h,{align:'right',lineHeightFactor:1.1});h+=firm.length*5;
@@ -30,8 +35,6 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   y+=gap;
  }
  header();
- const contact=[values.firmAddress,values.firmPhone,values.firmEmail].filter(Boolean).join(' | ');
- if(contact){font('serif','normal',9.1,muted);const ls=lines(contact,WIDTH);for(const l of ls){ensure(4);font('serif','normal',9.1,muted);pdf.text(l,M,y);y+=4}y+=4}
  font('serif','bold',18,navy);const title=lines(template.title,WIDTH);ensure(title.length*7.2+9);font('serif','bold',18,navy);pdf.text(title,W/2,y,{align:'center',lineHeightFactor:1.12});y+=title.length*7.2+4;
  const ref=clean(reference||template.referencePrefix+'________');
  paragraph('Reference: '+ref+' · Date: '+(date||'________')+' · Place: '+(values.place||'________'));
@@ -72,5 +75,5 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   });
   y+=Math.max(rowH,h);
  }
- const pages=pdf.getNumberOfPages();for(let n=1;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.22);pdf.line(M,281,R,281);font('serif','normal',8.5,muted);pdf.text('Draft for review',M,286);pdf.text('Page '+n+' of '+pages,R,286,{align:'right'})}return pdf;
+ const pages=pdf.getNumberOfPages();for(let n=1;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.22);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text('Draft for review',M,286);pdf.text('Page '+n+' of '+pages,R,286,{align:'right'})}return pdf;
 }
