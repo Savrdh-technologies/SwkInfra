@@ -23,3 +23,16 @@ assert.equal(shortReference('FQ-e7eb4952-1bc1-4fc1-a683-136da57e7a3d','2026-12-1
 const pdf=buildQuotePdf({entry:{id:'SWK-FQ-261218-12345678',createdAt:'2026-12-18',input:{...quick,origin:'Example pickup',destination:'Example delivery',customer:'Example customer'},result:res,sample:true}});
 assert.equal(pdf.getNumberOfPages(),1);assert(pdf.output('arraybuffer').byteLength>1000);
 console.log('PASS: quick defaults, return choices, toll override, readable reference and PDF generation');
+import {paymentDefaults,quotePayment,qrMatrix,validPayment} from '../app/admin/freight-payment.mjs';
+const demoEntry={id:'SWK-FQ-261218-12345678',createdAt:'2026-12-18',input:{...quick,origin:'Bareli',destination:'Indore',customer:'Example customer',verified:true},result:res,sample:true};
+const fakeProfile={...paymentDefaults,enabled:true,accountNumber:'123456789012',ifsc:'TEST0000001',upi:'unit-test@mock'};
+assert(validPayment(fakeProfile));
+assert(!quotePayment({...demoEntry,input:{...demoEntry.input,paymentProfile:fakeProfile}}).live);
+const liveEntry={...demoEntry,sample:false,input:{...demoEntry.input,paymentProfile:fakeProfile}};
+assert(quotePayment(liveEntry).live);
+assert(quotePayment(liveEntry).payload.startsWith('upi://pay?'));assert(quotePayment(liveEntry).payload.includes('am=35000.00'));
+assert(!quotePayment({...liveEntry,input:{...liveEntry.input,verified:false}}).live);
+assert(!quotePayment(demoEntry).payload.startsWith('upi:'));
+assert(qrMatrix(quotePayment(demoEntry).payload).size>0);
+assert.equal(buildQuotePdf({entry:liveEntry}).getNumberOfPages(),1);
+console.log('PASS: payment defaults, demo isolation, verification gate and QR PDF');
