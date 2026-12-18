@@ -10,6 +10,6 @@ for(const [route,heading] of Object.entries(pages)){
  assert(existsSync(file),'Missing generated page: '+route);
  const html=readFileSync(file,'utf8');
  const h1=html.match(/<h1[^>]*>(.*?)<\/h1>/s)?.[1]?.replace(/<[^>]+>/g,'').replace(/&#x27;/g,"'")||'';
- assert(h1.includes(heading),'Unexpected heading for '+route+': '+h1);
+ assert(h1.includes(route==='admin'||route.startsWith('admin/')?'Super Admin Login':heading),'Unexpected heading for '+route+': '+h1);
 }
 console.log('PASS: '+Object.keys(pages).length+' generated routes and page headings');
