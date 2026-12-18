@@ -1,25 +1,43 @@
 # SWK Infra & Logistics
 
-Animated Next.js App Router concept. Public homepage at `/` and operations console at `/admin`.
+Animated Next.js App Router website and operations console.
 
-## Start
+## Run locally
+
 ```sh
 npm ci
 npm run dev
 ```
-Open http://localhost:3000, or http://localhost:3000/admin for the Super Admin interface.
+
+Open http://localhost:3000 for the website or http://localhost:3000/admin for the admin preview.
 
 ```sh
 npm run build
+npm run test:routes
 npm start
 ```
 
-## Preview scope
-- Responsive public website, animated dashboard, dark sidebar, illustrative route map with simulated markers, animated comparison chart.
-- Add/edit trip and fleet records, search/filter, CSV export, record previews for other modules.
-- Website enquiry appears in the admin's Website Enquiries section in the same browser, via localStorage.
-- All records are synthetic; the reference map and photos are illustrative, not actual SWK assets or GPS data. No server, authentication, authorization, payment, GPS provider, accounting, or database integration. Never enter sensitive or real personal data into the public prototype. The demo is not production-ready.
-- Freight and expense cards summarize the local demo records, not accounting statements. No transaction dates are included in the demo records.
-- Public site uses anchored sections; module navigation in admin is local state.
+## Public routes
+- / — Home
+- /about — Company overview
+- /solutions — Services overview
+- /services/transportation — Road transportation
+- /services/equipment — Heavy equipment & JCB
+- /services/materials — Construction materials
+- /fleet — Vehicle and equipment options
+- /contact — Quote enquiry
+- /website — Home alias
 
-Next steps: authenticated role-based API, validated database schema, tenant authorization, real public lead submission with consent, audited financial ledger, GPS provider integration and verified business branding.
+## Admin
+Dashboard at /admin, with direct module paths /admin/bookings, /admin/fleet, /admin/drivers, /admin/equipment, /admin/customers, /admin/partners, /admin/projects, /admin/maintenance, /admin/finance, /admin/staff, /admin/enquiries, /admin/reports and /admin/settings.
+
+- Responsive navigation, individual pages, status summaries, local add/edit/delete (with a guard on vehicles assigned to trips), search, filters and CSV exports.
+- Text reveal, scroll-triggered entrances, progress indicator, page transitions, hover treatments, image zoom, animated maps and charts, plus reduced-motion support.
+- Website demo enquiry appears in the admin's Website Enquiries page in the same browser, through localStorage.
+- `npm run test:routes` verifies all 23 generated HTML routes and headings after a production build.
+
+## Scope and limitations
+
+All records are synthetic. Photography and the simulated map are illustrative. No backend, authentication, role enforcement, server-submitted leads, payment, GPS provider, audited accounting or database integration is included. Never enter real personal or confidential information. Demo calculations are not accounting statements. Staff role and settings entries are local preview records, not actual authorization or security controls.
+
+Next steps: authenticated role-based API, database schema and authorization, real lead submission with consent, audited financial ledger, GPS integration and verified company branding.
