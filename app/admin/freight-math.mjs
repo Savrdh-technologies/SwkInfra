@@ -35,3 +35,20 @@ export function calculateFreight(input){
  if(Object.values(values).some(v=>v!==null&&!Number.isFinite(v)))return {valid:false,issues:['Inputs produce an invalid or excessively large result.']};
  return {valid:true,issues:[],...values};
 }
+
+// Planning assumptions, not verified market rates. Admin may replace and save these once.
+export const rateDefaults={loadedMileage:'4',emptyMileage:'5',dieselPrice:'95',tollPerKm:'3.75',dailyKm:'400',driverDay:'1000',helperDay:'0',maintenanceKm:'2',tyreKm:'1',fixedMonthly:'25000',monthlyKm:'8000',loading:'1000',parking:'0',other:'0',bufferPercent:'0',commissionPercent:'0',profitPercent:'20'};
+export function validateRates(r){
+ const numeric=Object.keys(rateDefaults);return numeric.every(k=>r[k]!==''&&r[k]!=null&&Number.isFinite(Number(r[k]))&&Number(r[k])>=0)&&['loadedMileage','emptyMileage','dieselPrice','dailyKm','monthlyKm'].every(k=>Number(r[k])>0)&&Number(r.commissionPercent)+Number(r.profitPercent)<100&&Number(r.bufferPercent)<=100;
+}
+export function quickInputs(raw,rates){
+ const km=Number(raw.loadedKm||0),empty=raw.returnMode==='round'?km:raw.returnMode==='custom'?Number(raw.emptyKm||0):0;
+ const auto=raw.mode!=='manual';
+ const calc=auto?{...defaults,...rates,...raw,emptyKm:String(empty),days:String(Math.max(1,Math.ceil((km+empty)/Number(rates.dailyKm)))),tollOut:String(Math.round(km*Number(rates.tollPerKm))),tollReturn:String(Math.round(empty*Number(rates.tollPerKm)))}:{...defaults,...raw};
+ if(auto){for(const k of ['loadedMileage','emptyMileage','dieselPrice','driverDay','helperDay','maintenanceKm','tyreKm','fixedMonthly','monthlyKm','loading','parking','other','bufferPercent','commissionPercent','profitPercent'])calc[k]=rates[k]}
+ if(auto&&raw.tollOverride!==''&&raw.tollOverride!=null){calc.tollOut=raw.tollOverride;calc.tollReturn='0'}
+ return calc;
+}
+export const dateCode=date=>new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'2-digit',month:'2-digit',day:'2-digit'}).formatToParts(new Date(date)).filter(x=>x.type!=='literal').reduce((o,x)=>({...o,[x.type]:x.value}),{});
+export function shortReference(id,date){if(!id)return 'Unsaved';if(!/^FQ-[\da-f-]{36}$/i.test(id))return id;const d=dateCode(date||new Date());return 'SWK-FQ-'+d.year+d.month+d.day+'-'+id.slice(-8).toUpperCase()}
+export function newReference(prefix='FQ',date=new Date(),uuid=globalThis.crypto.randomUUID()){const d=dateCode(date);return 'SWK-'+prefix+'-'+d.year+d.month+d.day+'-'+uuid.replace(/-/g,'').slice(0,8).toUpperCase()}
