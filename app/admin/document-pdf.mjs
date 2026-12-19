@@ -35,6 +35,9 @@ export function documentBlocks(body,values){
  }
  return result;
 }
+// Display-only document hierarchy shared by the web preview and PDF generator.
+export const documentHeadingStyle=text=>/^\d+\.\s/.test(text)?'clause':/^(First party|Second party|Vehicle particulars)/i.test(text)?'subsection':/^(Parties and subject matter|Hiring and operational|Fleet operations and financial|Closing terms|Employment and operational|Maintenance and operating|Payment and settlement|Execution and witness)/i.test(text)?'section':'subsection';
+export function documentDetailRows(text){return String(text).split('\n').map(line=>{const match=line.match(/^([^:]{1,36}:)\s*(.*)$/);return match?{label:match[1],value:match[2]}:{label:'',value:line}})}
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
 export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
@@ -56,40 +59,74 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  }
  function newPage(){pdf.addPage();header()}
  function ensure(h){if(y+h>LIMIT)newPage()}
- const compact=template.id==='gm-01';const size=compact?10.8:11.1,lh=compact?4.15:4.45,gap=compact?1.9:2.5;
- function measure(word,bold){font('serif',bold?'bold':'normal',size,ink);return pdf.getTextWidth(word)}
- function layout(text,heading,kind){
-  const source=clean(text);
-  const runs=kind==='details'?source.split('\n').flatMap((l,i,rows)=>{const m=l.match(/^([^:]{1,36}:)\s*(.*)$/);return (m?[{text:m[1],bold:true},{text:m[2],bold:false}]:[{text:l,bold:false}]).concat(i<rows.length-1?[{text:'\n',bold:false}]:[])}):[{text:source,bold:heading}];
-  const result=[];let row=[],used=0;const space=measure(' ',false);
-  function flush(last){if(row.length)result.push({row,used,last,space});row=[];used=0}
-  function wordAdd(word,bold){let w=measure(word,bold);if(w>WIDTH){for(const ch of word){const last=row[row.length-1];if(last?.fragment&&used+measure(ch,bold)<=WIDTH){last.word+=ch;const cw=measure(ch,bold);last.w+=cw;used+=cw}else{if(row.length)flush(false);row=[{word:ch,bold,w:measure(ch,bold),fragment:true}];used=row[0].w}}return}
-   if(row.length&&used+space+w>WIDTH)flush(false);
-   if(row.length)used+=space;row.push({word,bold,w});used+=w;
+ const compact=template.id==='gm-01';
+ const size=compact?10.75:11.2,lh=compact?4.30:4.75,gap=compact?2.1:2.8;
+ const labelW=39,detailSize=compact?10.2:10.6,detailLh=compact?4.1:4.35,detailPad=compact?.45:.6;
+ function bodyLines(text,w=WIDTH){font('serif','normal',size,ink);return lines(text,w)}
+ function detailLayout(text){
+  return documentDetailRows(text).map(row=>{
+   font('serif','normal',detailSize,ink);const val=lines(row.value,row.label?WIDTH-labelW-5:WIDTH-5);
+   font('serif','bold',detailSize,navy);const lab=row.label?lines(row.label,labelW-4):[];
+   return {...row,val,lab,height:Math.max(val.length,lab.length,1)*detailLh+detailPad*2};
+  });
+ }
+ function headingLayout(text){
+  const style=documentHeadingStyle(text);const section=style==='section';
+  font('helvetica','bold',section?10.6:10.5,navy);const wrapped=lines(text,WIDTH-(section?6:0));
+  return {style,wrapped,height:wrapped.length*4.5+(section?4.4:3)};
+ }
+ function blockLayout(b){
+  if(b.kind==='heading'){const h=headingLayout(b.text);return {...b,...h,height:h.height}}
+  if(b.kind==='details'){const rows=detailLayout(b.text);return {...b,rows,height:rows.reduce((n,r)=>n+r.height,0)+gap}}
+  const rows=bodyLines(b.text);
+  return {...b,rows,height:rows.length*lh+gap};
+ }
+ function openingHeight(b){
+  if(!b)return 0;
+  if(b.kind==='heading')return b.height;
+  if(b.kind==='details')return Math.min(b.height,(b.rows[0]?.height||detailLh)+(b.rows[1]?.height||0));
+  return Math.min(b.rows.length,2)*lh+gap;
+ }
+ function drawHeading(p){
+  ensure(p.height);const top=y-3.6;
+  if(p.style==='section'){pdf.setFillColor(238,242,245);pdf.rect(M,top,WIDTH,p.height-1,'F');pdf.setFillColor(...gold);pdf.rect(M,top,1.1,p.height-1,'F')}
+  font('helvetica','bold',p.style==='section'?10.6:10.5,navy);
+  const x=M+(p.style==='section'?3.2:0),offset=p.style==='section'?1.6:.2;
+  p.wrapped.forEach((l,j)=>pdf.text(l,x,y+offset+j*4.5));y+=p.height;
+ }
+ function drawDetails(p){
+  for(const row of p.rows){
+   const count=Math.max(row.val.length,row.lab.length,1);
+   let index=0;
+   while(index<count){
+    // Large addresses can continue on a new page rather than overflow.
+    ensure(detailLh+2*detailPad);const available=Math.max(1,Math.floor((LIMIT-y-2*detailPad)/detailLh));
+    const take=Math.min(count-index,available);const top=y-3.4;
+    if(row.label){pdf.setFillColor(247,248,249);pdf.rect(M,top,labelW,take*detailLh+2*detailPad,'F')}
+    for(let j=0;j<take;j++){
+     const k=index+j,yy=y+detailPad+j*detailLh;
+     if(row.lab[k]){font('serif','bold',detailSize,navy);pdf.text(row.lab[k],M+2,yy)}
+     if(row.val[k]){font('serif','normal',detailSize,ink);pdf.text(row.val[k],row.label?M+labelW+2:M+2,yy)}
+    }
+    y+=take*detailLh+2*detailPad;
+    pdf.setDrawColor(229,232,235);pdf.setLineWidth(.12);pdf.line(M,y-3.4,R,y-3.4);
+    index+=take;
+   }
   }
-  for(const run of runs){const chunks=run.text.split('\n');for(let i=0;i<chunks.length;i++){for(const word of chunks[i].trim().split(/\s+/).filter(Boolean))wordAdd(word,run.bold);if(i<chunks.length-1)flush(true)}}
-  flush(true);return result;
+  y+=gap;
  }
  function drawParagraph(p){
-  const {rows,heading,kind}=p;const after=heading?1:gap;
-  const height=rows.length*lh+after;
-  if(height<=LIMIT-45)ensure(height);
-  for(const item of rows){
-   ensure(lh);
-   const {row,used,last,space}=item;const justify=kind==='paragraph'&&!last&&row.length>2;
-   const extra=justify?Math.min((WIDTH-used)/(row.length-1),space*1.3):0;
-   let x=M,run='',runBold=null,runX=M;
-   const flushRun=()=>{if(run){font('serif',runBold?'bold':'normal',size,heading?navy:ink);pdf.text(run,runX,y);run=''}};
-   row.forEach((token,k)=>{
-     if(extra>0){font('serif',token.bold?'bold':'normal',size,heading?navy:ink);pdf.text(token.word,x,y)}
-     else {if(runBold!==token.bold){flushRun();runBold=token.bold;runX=x;run=token.word}else run+=(run?' ':'')+token.word}
-     x+=token.w+space+extra;
-   });
-   flushRun();y+=lh;
+  let index=0;
+  while(index<p.rows.length){
+   const remaining=p.rows.length-index;
+   ensure(Math.min(remaining,2)*lh);let room=Math.max(1,Math.floor((LIMIT-y)/lh));let take=Math.min(room,remaining);
+   if(remaining-take===1&&take>2)take--;
+   font('serif','normal',size,ink);for(let j=0;j<take;j++)pdf.text(p.rows[index+j],M,y+j*lh);
+   y+=take*lh;index+=take;
   }
-  y+=after;
+  y+=gap;
  }
- const blocks=documentBlocks(body,values).map(b=>({...b,heading:b.kind==='heading',rows:layout(b.text,b.kind==='heading',b.kind)}));
+ const blocks=documentBlocks(body,values).map(blockLayout);
  const rowH=30,cw=(WIDTH-12)/2;
  const marked=hasSigningAssets(template,values,signingAssets,signingSelection);
  const draftLabel=marked?'SPECIMEN - NOT EXECUTED':'DRAFT FOR REVIEW - NOT EXECUTED';
@@ -104,20 +141,26 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
  const signatureHeight=signatures.reduce((s,r)=>s+r.h,0)+8;
  header();
- font('serif','bold',18,navy);const title=lines(template.title,WIDTH);ensure(title.length*7.1+8);font('serif','bold',18,navy);pdf.text(title,W/2,y,{align:'center',lineHeightFactor:1.1});y+=title.length*7.1+3;
+ font('serif','bold',18.2,navy);const title=lines(template.title,WIDTH);
+ ensure(title.length*7.1+8);title.forEach((l,j)=>pdf.text(l,M,y+j*7.1));y+=title.length*7.1+2;
  const ref=clean(reference||template.referencePrefix+'________');
- font('serif','normal',10.5,ink);const meta=lines('Reference: '+ref+'  |  Date: '+formatDocumentDate(date)+'  |  Place: '+(values.place||'________'),WIDTH);
- for(const l of meta){ensure(4.2);font('serif','normal',10.5,ink);pdf.text(l,M,y);y+=4.2}y+=3;
- font('serif','bold',9.4,[156,104,27]);ensure(7);font('serif','bold',9.4,[156,104,27]);pdf.text(draftLabel,M,y);y+=8;
+ const meta=[['REFERENCE',ref],['DOCUMENT DATE',formatDocumentDate(date)],['PLACE',values.place||'________']];
+ const colWidths=[WIDTH*.37,WIDTH*.36,WIDTH*.27];font('helvetica','normal',9,navy);
+ const wrapped=meta.map(([k,v],i)=>lines(v,colWidths[i]-6));const metaH=9+Math.max(...wrapped.map(a=>a.length))*3.8;
+ ensure(metaH);pdf.setFillColor(246,247,248);pdf.roundedRect(M,y-3.6,WIDTH,metaH,1.4,1.4,'F');
+ let mx=M;meta.forEach(([k],i)=>{font('helvetica','bold',7.4,muted);pdf.text(k,mx+3,y+.4);font('helvetica','normal',9.2,navy);wrapped[i].forEach((l,j)=>pdf.text(l,mx+3,y+5+j*3.8));mx+=colWidths[i]});y+=metaH+2.4;
+ font('helvetica','bold',8.7,[156,104,27]);ensure(6);pdf.text(draftLabel,M,y);y+=6.5;
  for(let i=0;i<blocks.length;i++){
-  const p=blocks[i],next=blocks[i+1];
-  // Prevent orphaned headings; reserve signatures only with the final text, not an entire section.
-  if(p.heading&&next){let total=0,j=i;while(j<blocks.length&&blocks[j].heading){total+=blocks[j].rows.length*lh+1;j++}if(j<blocks.length)total+=Math.min(blocks[j].rows.length,Math.floor((LIMIT-58)/lh))*lh+gap;if(j===blocks.length-1&&total+signatureHeight<215)total+=signatureHeight;ensure(total);y+=0.7}
-  if(i===blocks.length-1&&p.rows.length*lh+gap+signatureHeight<215)ensure(p.rows.length*lh+gap+signatureHeight);
-  drawParagraph(p);
+  const p=blocks[i];
+  if(p.kind==='heading'){
+   let total=0,j=i;while(j<blocks.length&&blocks[j].kind==='heading'){total+=blocks[j].height;j++}
+   total+=openingHeight(blocks[j]);
+   if(j===blocks.length-1&&blocks[j].height+total+signatureHeight<200)total+=blocks[j].height-openingHeight(blocks[j])+signatureHeight;
+   ensure(total);drawHeading(p);
+  }else if(p.kind==='details')drawDetails(p);else drawParagraph(p);
  }
  if(signatures.length){
-  if(signatureHeight<215)ensure(signatureHeight);y+=8;
+  if(signatureHeight<215)ensure(signatureHeight);y+=7;
   for(const {group,names,roles,marks,extra,h} of signatures){
    ensure(h);
    group.forEach(([name],j)=>{const x=M+j*(cw+12);
@@ -132,7 +175,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
     }
     const sy=y+extra;
     pdf.setDrawColor(...border);pdf.setLineWidth(.25);pdf.line(x,sy+8,x+cw,sy+8);
-    font('serif','bold',11.3,ink);pdf.text(names[j],x,sy+13,{lineHeightFactor:1.1});
+    font('serif','bold',11.3,navy);pdf.text(names[j],x,sy+13,{lineHeightFactor:1.1});
     const ry=sy+13+names[j].length*4.4;
     font('serif','normal',10,ink);pdf.text(roles[j],x,ry,{lineHeightFactor:1.1});
     let dy=ry+roles[j].length*4.2+1;if(name.startsWith('Witness')){pdf.text('Name: __________________',x,dy);pdf.text('Address: ________________',x,dy+4.5);dy+=9}pdf.text(a.signature&&specimenDate?'Specimen date: '+formatDocumentDate(specimenDate):'Date: __________________',x,dy);
