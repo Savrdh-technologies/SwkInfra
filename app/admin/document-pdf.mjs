@@ -38,11 +38,18 @@ export function documentBlocks(body,values){
 // Display-only document hierarchy shared by the web preview and PDF generator.
 export const documentHeadingStyle=text=>/^\d+\.\s/.test(text)?'clause':/^(First party|Second party|Vehicle particulars)/i.test(text)?'subsection':/^(Parties and subject matter|Hiring and operational|Fleet operations and financial|Closing terms|Employment and operational|Maintenance and operating|Payment and settlement|Execution and witness)/i.test(text)?'section':'subsection';
 export function documentDetailRows(text){return String(text).split('\n').map(line=>{const match=line.match(/^([^:]{1,36}:)\s*(.*)$/);return match?{label:match[1],value:match[2]}:{label:'',value:line}})}
+const referenceCodes={'gm-01':'HR/APT','gm-02':'HR/EMP','gm-03':'AUTH/SIG','gm-04':'AUTH/POA','gm-05':'AUTH/DEL','gm-06':'AUTH/BANK','vehicle-01':'AGR/ATT','vehicle-02':'AGR/FLT','vehicle-03':'HR/DRV','vehicle-04':'AGR/OM','vehicle-05':'AGR/EMI'};
+export const isCompleteDocumentReference=(value,template)=>!!String(value||'').trim()&&String(value).trim()!==template.referencePrefix&&!/\/$/.test(String(value).trim());
+export function makeDocumentReference(template,date,randomId){
+ const suffix=String(randomId||'').replace(/[^a-z0-9]/gi,'').slice(0,8).toUpperCase();
+ if(!suffix)throw Error('A reference identifier is required');
+ return 'SWK/'+(referenceCodes[template.id]||'DOC')+'/'+String(date).slice(0,4)+'/'+suffix;
+}
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
 export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
  for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
- const W=210,M=19,R=W-M,WIDTH=R-M;let y=0;
+ const W=210,M=18,R=W-M,WIDTH=R-M;let y=0;
  const navy=[12,30,55],gold=[197,144,38],ink=[24,24,21],muted=[99,96,90],border=[158,156,150];
  const font=(family,style,size,color)=>{pdf.setFont(family==='serif'?'SWKSerif':family,style);pdf.setFontSize(size);pdf.setTextColor(...color)};
  function lines(text,width){return clean(text).split('\n').flatMap(s=>pdf.splitTextToSize(s||' ',width))}
@@ -55,13 +62,13 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   if(logo)pdf.addImage(logo,'JPEG',M,12,40,11.05);else{font('helvetica','bolditalic',24,gold);pdf.text('SWK',M,21)}
   font('helvetica','bold',13,navy);const firm=lines((values.firmName||'SWK Infra & Logistics').toUpperCase(),WIDTH-47);let h=16;pdf.text(firm,R,h,{align:'right',lineHeightFactor:1.1});h+=firm.length*5;
   font('helvetica','normal',8.2,[152,108,27]);pdf.text('ROAD TRANSPORT & LOGISTICS SERVICES',R,h,{align:'right'});
-  y=Math.max(29,h+6);pdf.setDrawColor(...gold);pdf.setLineWidth(.55);pdf.line(M,y,R,y);y+=9;
+  y=Math.max(29,h+6);pdf.setDrawColor(...gold);pdf.setLineWidth(.55);pdf.line(M,y,R,y);y+=7;
  }
  function newPage(){pdf.addPage();header()}
  function ensure(h){if(y+h>LIMIT)newPage()}
  const compact=template.id==='gm-01';
- const size=compact?10.75:11.2,lh=compact?4.30:4.75,gap=compact?2.1:2.8;
- const labelW=39,detailSize=compact?10.2:10.6,detailLh=compact?4.1:4.35,detailPad=compact?.45:.6;
+ const size=compact?11:11.2,lh=compact?4.25:4.75,gap=compact?1.6:2.8;
+ const labelW=39,detailSize=compact?10.2:10.6,detailLh=compact?3.8:4.35,detailPad=compact?.25:.6;
  function bodyLines(text,w=WIDTH){font('serif','normal',size,ink);return lines(text,w)}
  function detailLayout(text){
   return documentDetailRows(text).map(row=>{
@@ -73,7 +80,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  function headingLayout(text){
   const style=documentHeadingStyle(text);const section=style==='section';
   font('helvetica','bold',section?10.6:10.5,navy);const wrapped=lines(text,WIDTH-(section?6:0));
-  return {style,wrapped,height:wrapped.length*4.5+(section?4.4:3)};
+  return {style,wrapped,height:wrapped.length*4.5+(section?4.4:compact?1.0:3)};
  }
  function blockLayout(b){
   if(b.kind==='heading'){const h=headingLayout(b.text);return {...b,...h,height:h.height}}
@@ -135,17 +142,18 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   font('serif','normal',10,ink);const roles=group.map(([,role])=>lines(role,cw));
   const witness=group.some(([n])=>n.startsWith('Witness'));
   const marks=group.map(([name])=>signingForBlock(name,values,signingAssets,signingSelection,template));
-  const extra=marks.some(a=>a.signature||a.seal)?cw*STAGE_HEIGHT/STAGE_WIDTH:0;
-  return {group,names,roles,marks,extra,h:extra+Math.max(rowH,15+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
+  const stageW=compact?Math.min(cw,67):cw;
+  const extra=marks.some(a=>a.signature||a.seal)?stageW*STAGE_HEIGHT/STAGE_WIDTH:0;
+  return {group,names,roles,marks,extra,stageW,h:extra+Math.max(extra?24:rowH,(extra?9:15)+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
  }
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
- const signatureHeight=signatures.reduce((s,r)=>s+r.h,0)+8;
+ const signatureHeight=signatures.reduce((s,r)=>s+r.h,0)+(compact?4:7);
  header();
- font('serif','bold',18.2,navy);const title=lines(template.title,WIDTH);
- ensure(title.length*7.1+8);title.forEach((l,j)=>pdf.text(l,M,y+j*7.1));y+=title.length*7.1+2;
+ font('serif','bold',16,navy);const title=lines(template.title,WIDTH);
+ ensure(title.length*7.1+8);title.forEach((l,j)=>pdf.text(l,W/2,y+j*7.1,{align:'center'}));y+=title.length*7.1+2;
  const ref=clean(reference||template.referencePrefix+'________');
  const meta=[['REFERENCE',ref],['DOCUMENT DATE',formatDocumentDate(date)],['PLACE',values.place||'________']];
- const colWidths=[WIDTH*.37,WIDTH*.36,WIDTH*.27];font('helvetica','normal',9,navy);
+ const colWidths=[WIDTH*.45,WIDTH*.33,WIDTH*.22];font('helvetica','normal',9.2,navy);
  const wrapped=meta.map(([k,v],i)=>lines(v,colWidths[i]-6));const metaH=9+Math.max(...wrapped.map(a=>a.length))*3.8;
  ensure(metaH);pdf.setFillColor(246,247,248);pdf.roundedRect(M,y-3.6,WIDTH,metaH,1.4,1.4,'F');
  let mx=M;meta.forEach(([k],i)=>{font('helvetica','bold',7.4,muted);pdf.text(k,mx+3,y+.4);font('helvetica','normal',9.2,navy);wrapped[i].forEach((l,j)=>pdf.text(l,mx+3,y+5+j*3.8));mx+=colWidths[i]});y+=metaH+2.4;
@@ -160,20 +168,21 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   }else if(p.kind==='details')drawDetails(p);else drawParagraph(p);
  }
  if(signatures.length){
-  if(signatureHeight<215)ensure(signatureHeight);y+=7;
-  for(const {group,names,roles,marks,extra,h} of signatures){
+  if(signatureHeight<215)ensure(signatureHeight);y+=compact?4:7;
+  for(const {group,names,roles,marks,extra,stageW,h} of signatures){
    ensure(h);
    group.forEach(([name],j)=>{const x=M+j*(cw+12);
     const a=marks[j];
     function assetImage(src,left,top,maxW,maxH){if(!src)return;const props=pdf.getImageProperties(src);const scale=Math.min(maxW/props.width,maxH/props.height);const w=props.width*scale,h=props.height*scale;pdf.addImage(src,props.fileType,left+(maxW-w)/2,top+(maxH-h)/2,w,h);}
-    if(extra&&(a.signature||a.seal)&&composedMarks[name]){pdf.addImage(composedMarks[name],'PNG',x,y,cw,cw*STAGE_HEIGHT/STAGE_WIDTH);}
+    if(extra&&(a.signature||a.seal)&&composedMarks[name]){pdf.addImage(composedMarks[name],'PNG',x+(cw-stageW)/2,y,stageW,extra);}
     else if(extra){
      // Cross-sign treatment: the authorised wet-signature image and firm seal overlap diagonally.
      // Both remain image assets; no synthetic signature or seal is generated.
-     assetImage(a.seal,x+cw-35,y+1,33,33);
-     assetImage(a.signature,x+1,y+6,a.seal?cw-17:cw-5,25);
+     const sx=x+(cw-stageW)/2;
+     assetImage(a.seal,sx+stageW*.54,y+1,stageW*.40,extra-2);
+     assetImage(a.signature,sx+stageW*.05,y+3,a.seal?stageW*.67:stageW*.9,extra-5);
     }
-    const sy=y+extra;
+    const sy=y+extra-(extra?6:0);
     pdf.setDrawColor(...border);pdf.setLineWidth(.25);pdf.line(x,sy+8,x+cw,sy+8);
     font('serif','bold',11.3,navy);pdf.text(names[j],x,sy+13,{lineHeightFactor:1.1});
     const ry=sy+13+names[j].length*4.4;

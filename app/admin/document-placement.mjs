@@ -1,7 +1,7 @@
 // Layout only: stored separately from original authenticated signature and seal assets.
 export const STAGE_WIDTH=800,STAGE_HEIGHT=320;
-const signatureDefault={x:43,y:53,size:76,angle:0};
-const sealDefault={x:57,y:43,size:38,angle:0};
+const signatureDefault={x:40,y:58,size:72,angle:0};
+const sealDefault={x:69,y:43,size:34,angle:0};
 const clamp=(n,min,max,fallback)=>Number.isFinite(Number(n))&&n!==null&&n!==''?Math.min(max,Math.max(min,Number(n))):fallback;
 export const dateInIndia=(date=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')};
 export function sanitisePlacement(input={}){

@@ -285,3 +285,15 @@
 .doc-detail-row.full{grid-template-columns:1fr}
 .doc-workspace .doc-preview .doc-signatures{margin-top:24px}
 @media(max-width:520px){.doc-workspace .doc-preview .preview-paper{padding:14px;font-size:12px}.doc-workspace .doc-preview .preview-paper h2{font-size:19px}.doc-preview-meta{grid-template-columns:1fr;gap:6px}.doc-detail-row{grid-template-columns:34% minmax(0,1fr)}}
+
+/* Compact appointment letter and balanced signing rows. */
+.doc-workspace .doc-preview .preview-paper h2{text-align:center;font-size:23px}
+.doc-preview-meta{grid-template-columns:1.4fr 1fr .7fr}
+.doc-workspace .doc-preview .doc-signatures>div:has(.swk-mark-stage) .signature-line{height:8px}
+.doc-workspace .doc-preview.doc-appointment .preview-paper{line-height:1.42}
+.doc-workspace .doc-preview.doc-appointment .document-preview-heading{margin:8px 0 2px}
+.doc-workspace .doc-preview.doc-appointment .document-preview-paragraph{margin-bottom:7px}
+.doc-workspace .doc-preview.doc-appointment .doc-detail-row>strong,.doc-workspace .doc-preview.doc-appointment .doc-detail-row>span{padding:2px 7px}
+.doc-workspace .doc-preview.doc-appointment .doc-signatures{margin-top:14px}
+.doc-workspace .doc-preview.doc-appointment .doc-signatures .swk-mark-stage{width:83%;margin:0 auto}
+@media(max-width:520px){.doc-preview-meta{grid-template-columns:1fr}.doc-workspace .doc-preview .preview-paper h2{font-size:19px}}
