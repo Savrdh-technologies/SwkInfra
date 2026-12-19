@@ -104,3 +104,22 @@ for(const t of templates){
 assert.equal(combinedPdf.getNumberOfPages(),expectedPages,'combined output includes all template pages');
 writeFileSync(join(output,'combined-pack-test.pdf'),Buffer.from(combinedPdf.output('arraybuffer')));
 console.log('PASS: saved role choices, correct seals, no third-party signatures, and 11-template combined PDF');
+
+// Manual print deliberately ignores all supplied artwork, even when selected.
+let manualPack=null,manualPages=0;
+for(const t of templates){
+ const opts={template:t,values:longValues,reference:'MANUAL-TEST-'+t.id,date:'2026-12-19',logo,signingAssets:roleAssets,signingSelection:defaultSigningSelection(t,longValues,roleAssets),composedMarks:{'{{proprietor}}':testImage,'{{manager}}':testImage},manualSigning:true};
+ const pdf=buildDocumentPdf(opts);
+ if(t.id==="gm-01")assert.equal(pdf.getNumberOfPages(),1,"normal manual appointment fits one A4 page");
+ const withoutAssets=buildDocumentPdf({...opts,signingAssets:{},signingSelection:{},composedMarks:{}});
+ assert.equal(pdf.getNumberOfPages(),withoutAssets.getNumberOfPages());
+ const images=(pdf.output().match(/\/Subtype\s*\/Image/g)||[]).length;
+ assert.equal(images,1,'manual copy contains only letterhead logo: '+t.id);
+ manualPages+=pdf.getNumberOfPages();
+ writeFileSync(join(output,'manual-'+t.id+'.pdf'),Buffer.from(pdf.output('arraybuffer')));
+ manualPack=buildDocumentPdf({...opts,existingPdf:manualPack});
+}
+assert.equal(manualPack.getNumberOfPages(),manualPages);
+assert.equal((manualPack.output().match(/\/Subtype\s*\/Image/g)||[]).length,1,'manual pack contains only logo');
+writeFileSync(join(output,'manual-all.pdf'),Buffer.from(manualPack.output('arraybuffer')));
+console.log('PASS: all 11 manual signing documents and combined PDF omit signature/seal artwork');

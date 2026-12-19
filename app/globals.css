@@ -297,3 +297,15 @@
 .doc-workspace .doc-preview.doc-appointment .doc-signatures{margin-top:14px}
 .doc-workspace .doc-preview.doc-appointment .doc-signatures .swk-mark-stage{width:83%;margin:0 auto}
 @media(max-width:520px){.doc-preview-meta{grid-template-columns:1fr}.doc-workspace .doc-preview .preview-paper h2{font-size:19px}}
+
+/* A single print mode controls preview and all printable document downloads. */
+.doc-print-mode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;border-top:1px solid var(--line);background:#fffdf9}
+.doc-print-mode>strong{font-size:12px;color:var(--ink)}
+.doc-print-mode .quick-segment{display:flex;gap:4px;flex-wrap:wrap}
+.doc-print-mode .quick-segment button{font-size:12px;padding:7px 10px;white-space:normal}
+.doc-print-mode small{font-size:11px;color:#64645d}
+.doc-workspace .doc-preview .doc-manual-sign-space{width:100%;aspect-ratio:81/34;min-height:56px}
+.doc-workspace .doc-preview .doc-manual-sign-space.is-witness{aspect-ratio:81/18;min-height:34px}
+.doc-workspace .doc-preview .doc-signatures>div:has(.doc-manual-sign-space) .signature-line{height:3px}
+@media(max-width:520px){.doc-print-mode{padding:8px;gap:6px}.doc-print-mode small{flex-basis:100%}}
+.doc-workspace .doc-preview.doc-appointment .doc-manual-sign-space{aspect-ratio:81/28}

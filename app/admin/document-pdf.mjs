@@ -46,7 +46,7 @@ export function makeDocumentReference(template,date,randomId){
  return 'SWK/'+(referenceCodes[template.id]||'DOC')+'/'+String(date).slice(0,4)+'/'+suffix;
 }
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
-export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date,existingPdf=null}){
+export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date,existingPdf=null,manualSigning=false}){
  const pdf=existingPdf||new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
  const firstPage=existingPdf?pdf.getNumberOfPages()+1:1;
  if(existingPdf){pdf.setPage(firstPage-1);pdf.addPage();}
@@ -137,15 +137,15 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  }
  const blocks=documentBlocks(body,values).map(blockLayout);
  const rowH=30,cw=(WIDTH-12)/2;
- const marked=hasSigningAssets(template,values,signingAssets,signingSelection);
- const draftLabel=marked?'SPECIMEN - NOT EXECUTED':'DRAFT FOR REVIEW - NOT EXECUTED';
+ const marked=!manualSigning&&hasSigningAssets(template,values,signingAssets,signingSelection);
+ const draftLabel=manualSigning?'FOR MANUAL SIGNING':marked?'SPECIMEN - NOT EXECUTED':'DRAFT FOR REVIEW - NOT EXECUTED';
  function signatureLayout(group){
   font('serif','bold',11.3,ink);const names=group.map(([name])=>lines(substitute(name,values),cw));
   font('serif','normal',10,ink);const roles=group.map(([,role])=>lines(role,cw));
   const witness=group.some(([n])=>n.startsWith('Witness'));
-  const marks=group.map(([name])=>signingForBlock(name,values,signingAssets,signingSelection,template));
+  const marks=group.map(([name])=>manualSigning?{signature:null,seal:null}:signingForBlock(name,values,signingAssets,signingSelection,template));
   const stageW=compact?Math.min(cw,67):cw;
-  const extra=marks.some(a=>a.signature||a.seal)?stageW*STAGE_HEIGHT/STAGE_WIDTH:0;
+  const extra=manualSigning?(witness?18:compact?28:34):marks.some(a=>a.signature||a.seal)?stageW*STAGE_HEIGHT/STAGE_WIDTH:0;
   return {group,names,roles,marks,extra,stageW,h:extra+Math.max(extra?24:rowH,(extra?9:15)+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
  }
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
@@ -177,7 +177,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
     const a=marks[j];
     function assetImage(src,left,top,maxW,maxH){if(!src)return;const props=pdf.getImageProperties(src);const scale=Math.min(maxW/props.width,maxH/props.height);const w=props.width*scale,h=props.height*scale;pdf.addImage(src,props.fileType,left+(maxW-w)/2,top+(maxH-h)/2,w,h);}
     if(extra&&(a.signature||a.seal)&&composedMarks[name]){pdf.addImage(composedMarks[name],'PNG',x+(cw-stageW)/2,y,stageW,extra);}
-    else if(extra){
+    else if(extra&&!manualSigning){
      // Cross-sign treatment: the authorised wet-signature image and firm seal overlap diagonally.
      // Both remain image assets; no synthetic signature or seal is generated.
      const sx=x+(cw-stageW)/2;
@@ -193,5 +193,5 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
    });y+=h;
   }
  }
- const pages=pdf.getNumberOfPages();for(let n=firstPage;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.3);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text(marked?'Specimen - signature / seal images only':'Draft for review',M,286);pdf.text('Page '+(n-firstPage+1)+' of '+(pages-firstPage+1),R,286,{align:'right'})}return pdf;
+ const pages=pdf.getNumberOfPages();for(let n=firstPage;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.3);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text(manualSigning?'Manual signing copy':marked?'Specimen - signature / seal images only':'Draft for review',M,286);pdf.text('Page '+(n-firstPage+1)+' of '+(pages-firstPage+1),R,286,{align:'right'})}return pdf;
 }
