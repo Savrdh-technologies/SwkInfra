@@ -52,6 +52,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  if(existingPdf){pdf.setPage(firstPage-1);pdf.addPage();}
  if(!existingPdf)for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
  const W=210,M=18,R=W-M,WIDTH=R-M;let y=0;
+ const ref=clean(reference||template.referencePrefix+'________');
  const navy=[12,30,55],gold=[197,144,38],ink=[24,24,21],muted=[99,96,90],border=[158,156,150];
  const font=(family,style,size,color)=>{pdf.setFont(family==='serif'?'SWKSerif':family,style);pdf.setFontSize(size);pdf.setTextColor(...color)};
  function lines(text,width){return clean(text).split('\n').flatMap(s=>pdf.splitTextToSize(s||' ',width))}
@@ -66,9 +67,17 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   font('helvetica','normal',8.2,[152,108,27]);pdf.text('ROAD TRANSPORT & LOGISTICS SERVICES',R,h,{align:'right'});
   y=Math.max(29,h+6);pdf.setDrawColor(...gold);pdf.setLineWidth(.55);pdf.line(M,y,R,y);y+=7;
  }
- function newPage(){pdf.addPage();header()}
+ function newPage(){
+  pdf.addPage();header();
+  // Identify continuation sheets, including execution-only pages, when separated for signing.
+  font('serif','bold',12,navy);const continuation=lines(template.title+' (continued)',WIDTH);
+  for(const line of continuation){pdf.text(line,W/2,y,{align:'center'});y+=4.8;}
+  font('helvetica','normal',8.5,muted);
+  for(const line of lines('Reference: '+ref,WIDTH)){pdf.text(line,W/2,y,{align:'center'});y+=3.6;}
+  y+=3;
+ }
  function ensure(h){if(y+h>LIMIT)newPage()}
- const compact=template.id==='gm-01';
+ const compact=template.id==='gm-01'||(manualSigning&&template.group==='gm'&&template.id!=='gm-04');
  const size=compact?11:11.2,lh=compact?4.25:4.75,gap=compact?1.6:2.8;
  const labelW=39,detailSize=compact?10.2:10.6,detailLh=compact?3.8:4.35,detailPad=compact?.25:.6;
  function bodyLines(text,w=WIDTH){font('serif','normal',size,ink);return lines(text,w)}
@@ -145,7 +154,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   const witness=group.some(([n])=>n.startsWith('Witness'));
   const marks=group.map(([name])=>manualSigning?{signature:null,seal:null}:signingForBlock(name,values,signingAssets,signingSelection,template));
   const stageW=compact?Math.min(cw,67):cw;
-  const extra=manualSigning?(witness?18:compact?28:34):marks.some(a=>a.signature||a.seal)?stageW*STAGE_HEIGHT/STAGE_WIDTH:0;
+  const extra=manualSigning?(witness?18:template.id==='gm-01'?28:compact?30:34):marks.some(a=>a.signature||a.seal)?stageW*STAGE_HEIGHT/STAGE_WIDTH:0;
   return {group,names,roles,marks,extra,stageW,h:extra+Math.max(extra?24:rowH,(extra?9:15)+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
  }
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
@@ -153,7 +162,6 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  header();
  font('serif','bold',16,navy);const title=lines(template.title,WIDTH);
  ensure(title.length*7.1+8);title.forEach((l,j)=>pdf.text(l,W/2,y+j*7.1,{align:'center'}));y+=title.length*7.1+2;
- const ref=clean(reference||template.referencePrefix+'________');
  const meta=[['REFERENCE',ref],['DOCUMENT DATE',formatDocumentDate(date)],['PLACE',values.place||'________']];
  const colWidths=[WIDTH*.45,WIDTH*.33,WIDTH*.22];font('helvetica','normal',9.2,navy);
  const wrapped=meta.map(([k,v],i)=>lines(v,colWidths[i]-6));const metaH=9+Math.max(...wrapped.map(a=>a.length))*3.8;
@@ -162,6 +170,11 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  font('helvetica','bold',8.7,[156,104,27]);ensure(6);pdf.text(draftLabel,M,y);y+=6.5;
  for(let i=0;i<blocks.length;i++){
   const p=blocks[i];
+  // Keep the POA's execution instructions with its signature, witness and notarial areas.
+  if(manualSigning&&template.id==='gm-04'&&p.kind==='heading'&&/^Execution and witness details/i.test(p.text)){
+   const tail=blocks.slice(i).reduce((n,b)=>n+b.height,0)+signatureHeight;
+   if(y+tail>LIMIT)newPage();
+  }
   if(p.kind==='heading'){
    let total=0,j=i;while(j<blocks.length&&blocks[j].kind==='heading'){total+=blocks[j].height;j++}
    total+=openingHeight(blocks[j]);

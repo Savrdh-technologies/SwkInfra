@@ -110,7 +110,7 @@ let manualPack=null,manualPages=0;
 for(const t of templates){
  const opts={template:t,values:longValues,reference:'MANUAL-TEST-'+t.id,date:'2026-12-19',logo,signingAssets:roleAssets,signingSelection:defaultSigningSelection(t,longValues,roleAssets),composedMarks:{'{{proprietor}}':testImage,'{{manager}}':testImage},manualSigning:true};
  const pdf=buildDocumentPdf(opts);
- if(t.id==="gm-01")assert.equal(pdf.getNumberOfPages(),1,"normal manual appointment fits one A4 page");
+ if(t.group==="gm")assert.equal(pdf.getNumberOfPages(),t.id==="gm-04"?2:1,"standard manual authority pack pagination: "+t.id);
  const withoutAssets=buildDocumentPdf({...opts,signingAssets:{},signingSelection:{},composedMarks:{}});
  assert.equal(pdf.getNumberOfPages(),withoutAssets.getNumberOfPages());
  const images=(pdf.output().match(/\/Subtype\s*\/Image/g)||[]).length;
