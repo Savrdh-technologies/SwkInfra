@@ -83,3 +83,24 @@ assert(isCompleteDocumentReference('SWK/GM/01/0003',gmTemplate));
 const extended=buildDocumentPdf({template:gmTemplate,values:longValues,body:[...gmTemplate.body,'Additional details. '+('Extended example paragraph with preserved text. '.repeat(600))],date:'2026-12-19',logo});
 assert(extended.getNumberOfPages()>1,'long edited letters should paginate rather than shrink');
 console.log('PASS: placement bounds, front layer, India date and composed-mark PDF');
+
+import {defaultSigningSelection,sanitiseSigningSelection} from '../app/admin/document-signing.mjs';
+let combinedPdf=null, expectedPages=0;
+const roleAssets={...signingAssets,'signing-manager-seal':{name:val.firmName,image:testImage}};
+for(const t of templates){
+ const chosen=defaultSigningSelection(t,val,roleAssets);
+ assert.equal(chosen.manager,true);
+ assert.equal(chosen.proprietor,t.group==='gm');
+ assert.equal(chosen.seal,t.group==='gm'?'signing-firm-seal':'signing-manager-seal');
+ assert.equal(sanitiseSigningSelection(t,{...chosen,seal:t.group==='gm'?'signing-manager-seal':'signing-proprietor-seal'}).seal,'');
+ assert(!signingForBlock('{{owner}}',val,roleAssets,chosen,t).signature);
+ assert(!signingForBlock('{{driverName}}',val,roleAssets,chosen,t).signature);
+ assert(!signingForBlock('Witness 1',val,roleAssets,chosen,t).signature);
+ assert(!signingForBlock('{{manager}}',{...val,manager:'Different person'},roleAssets,chosen,t).signature);
+ const opts={template:t,values:val,reference:'TEST-PACK-'+t.id,date:'2026-12-19',logo,signingAssets:roleAssets,signingSelection:chosen,composedMarks:{'{{proprietor}}':testImage,'{{manager}}':testImage}};
+ expectedPages+=buildDocumentPdf(opts).getNumberOfPages();
+ combinedPdf=buildDocumentPdf({...opts,existingPdf:combinedPdf});
+}
+assert.equal(combinedPdf.getNumberOfPages(),expectedPages,'combined output includes all template pages');
+writeFileSync(join(output,'combined-pack-test.pdf'),Buffer.from(combinedPdf.output('arraybuffer')));
+console.log('PASS: saved role choices, correct seals, no third-party signatures, and 11-template combined PDF');

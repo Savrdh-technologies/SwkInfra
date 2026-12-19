@@ -46,9 +46,11 @@ export function makeDocumentReference(template,date,randomId){
  return 'SWK/'+(referenceCodes[template.id]||'DOC')+'/'+String(date).slice(0,4)+'/'+suffix;
 }
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
-export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date}){
- const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
- for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
+export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date,existingPdf=null}){
+ const pdf=existingPdf||new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
+ const firstPage=existingPdf?pdf.getNumberOfPages()+1:1;
+ if(existingPdf){pdf.setPage(firstPage-1);pdf.addPage();}
+ if(!existingPdf)for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
  const W=210,M=18,R=W-M,WIDTH=R-M;let y=0;
  const navy=[12,30,55],gold=[197,144,38],ink=[24,24,21],muted=[99,96,90],border=[158,156,150];
  const font=(family,style,size,color)=>{pdf.setFont(family==='serif'?'SWKSerif':family,style);pdf.setFontSize(size);pdf.setTextColor(...color)};
@@ -191,5 +193,5 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
    });y+=h;
   }
  }
- const pages=pdf.getNumberOfPages();for(let n=1;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.3);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text(marked?'Specimen - signature / seal images only':'Draft for review',M,286);pdf.text('Page '+n+' of '+pages,R,286,{align:'right'})}return pdf;
+ const pages=pdf.getNumberOfPages();for(let n=firstPage;n<=pages;n++){pdf.setPage(n);pdf.setDrawColor(...gold);pdf.setLineWidth(.3);pdf.line(M,footerRule,R,footerRule);font('serif','normal',9,muted);for(let i=0;i<contactLines.length;i++)pdf.text(contactLines[i],W/2,footerRule+4+i*3.8,{align:'center'});font('serif','normal',8.5,muted);pdf.text(marked?'Specimen - signature / seal images only':'Draft for review',M,286);pdf.text('Page '+(n-firstPage+1)+' of '+(pages-firstPage+1),R,286,{align:'right'})}return pdf;
 }

@@ -22,6 +22,17 @@ export function sealOptions(template){
  const role=sealSignatory(template);
  return role==='manager'?['signing-firm-seal','signing-manager-seal']:role==='proprietor'?['signing-firm-seal','signing-proprietor-seal']:[];
 }
+// Saved choices never bypass template role restrictions or identity checks.
+export function sanitiseSigningSelection(template,selection={}){
+ const accepts=role=>template.signatures.some(([name])=>name==='{{'+role+'}}');
+ return {proprietor:accepts('proprietor')&&selection?.proprietor===true,manager:accepts('manager')&&selection?.manager===true,seal:sealOptions(template).includes(selection?.seal)?selection.seal:''};
+}
+export function defaultSigningSelection(template,values,assets,preferredSeal=''){
+ const allowed=sealOptions(template),role=sealSignatory(template);
+ const validSeal=key=>allowed.includes(key)&&isSigningImage(assets[key]?.image);
+ const seal= [preferredSeal,role==='manager'?'signing-manager-seal':'signing-proprietor-seal','signing-firm-seal'].find(validSeal)||'';
+ return sanitiseSigningSelection(template,{proprietor:!!matchSignatory('{{proprietor}}',values,assets),manager:!!matchSignatory('{{manager}}',values,assets),seal});
+}
 const displayImage=asset=>isSigningImage(asset?.displayImage)?asset.displayImage:isSigningImage(asset?.image)?asset.image:null;
 export function signingForBlock(name,values,assets={},selection={},template){
  const match=matchSignatory(name,values,assets);
