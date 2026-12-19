@@ -40,3 +40,23 @@ const marked=buildDocumentPdf({template:templates.find(t=>t.id==='gm-01'),values
 writeFileSync(join(output,'specimen-test.pdf'),Buffer.from(marked.output('arraybuffer')));
 assert(marked.getNumberOfPages()>=1);
 console.log('PASS: explicit specimen selection, role matching, witness isolation and PDF placement');
+import {sealSignatory,sealOptions,inkBounds} from '../app/admin/document-signing.mjs';
+const gmTemplate=templates.find(t=>t.id==='gm-01'),vehicleTemplate=templates.find(t=>t.id==='vehicle-01');
+for(const t of templates.filter(t=>t.group==='gm')){
+ assert.equal(sealSignatory(t),'proprietor');
+ assert(signingForBlock('{{proprietor}}',val,signingAssets,select,t).seal);
+ assert(!signingForBlock('{{manager}}',val,signingAssets,select,t).seal);
+}
+for(const t of templates.filter(t=>t.group==='vehicle')){
+ assert.equal(sealSignatory(t),'manager');
+ assert(signingForBlock('{{manager}}',val,signingAssets,select,t).seal);
+ assert(!signingForBlock('{{proprietor}}',val,signingAssets,select,t).seal);
+}
+assert(!sealOptions(vehicleTemplate).includes('signing-proprietor-seal'));
+assert(!sealOptions(gmTemplate).includes('signing-manager-seal'));
+assert(!signingForBlock('{{manager}}',{...val,manager:'Other manager'},signingAssets,select,vehicleTemplate).seal);
+assert(!signingForBlock('{{proprietor}}',val,signingAssets,{...select,proprietor:false},gmTemplate).seal);
+const pixels=new Uint8ClampedArray(4*4*4).fill(255);pixels.set([0,0,0,255],(2*4+1)*4);
+assert.deepEqual(inkBounds(pixels,4,4),{left:1,top:2,right:1,bottom:2});
+const transparent=new Uint8ClampedArray(64);assert.equal(inkBounds(transparent,4,4),null);
+console.log('PASS: all six authority templates seal only proprietor; all five routine templates seal only GM; correct image bounds and identity checks');

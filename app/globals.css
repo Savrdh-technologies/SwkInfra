@@ -240,3 +240,14 @@
 @media(max-width:1100px){.doc-workspace .doc-grid{grid-template-columns:190px minmax(0,1fr)}.doc-workspace .doc-section-fields .cost-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.doc-workspace .doc-grid{grid-template-columns:1fr}.doc-workspace .doc-template-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:170px;overflow:auto}.doc-workspace .doc-catalog .doc-template{width:100%;display:grid}.doc-workspace .doc-catalog-foot{display:flex;flex-wrap:wrap}.doc-workspace .doc-panel-body{min-height:250px;max-height:55dvh}.doc-workspace .doc-fixed-actions{position:sticky;bottom:0;z-index:2}.doc-workspace .doc-reference-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.doc-workspace .doc-section-fields .cost-fields{grid-template-columns:1fr}.doc-workspace .wide-field{grid-column:auto}.doc-workspace .swk-signing-grid,.doc-workspace .swk-signing-options{grid-template-columns:1fr}.doc-workspace .doc-template-list{grid-template-columns:1fr}.doc-workspace .doc-reference-fields{grid-template-columns:1fr}}
+
+/* Crop transparent margins at runtime and present the original ink at useful size.
+   Cross-signing is shown consistently in the preview and the PDF specimen. */
+.doc-preview .swk-signature-marks{position:relative;height:112px;max-width:325px;display:block;margin:0 0 4px}
+.doc-preview .swk-signature-marks img{position:absolute;object-fit:contain;max-width:none;max-height:none}
+.doc-preview .swk-signature-marks .swk-mark-signature{left:1%;top:19%;width:94%;height:73%;z-index:2;object-position:left center}
+.doc-preview .swk-signature-marks.has-seal .swk-mark-signature{width:78%}
+.doc-preview .swk-signature-marks .swk-mark-seal{right:1%;top:0;width:44%;height:100%;z-index:1;object-position:center}
+.doc-workspace .swk-seal-choice{grid-column:1/-1;flex-wrap:wrap}
+.doc-workspace .swk-seal-choice small{flex-basis:100%;color:#696d67;line-height:1.4;font-weight:400}
+@media(max-width:520px){.doc-preview .swk-signature-marks{height:80px}}

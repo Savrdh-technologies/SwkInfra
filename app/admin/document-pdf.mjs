@@ -96,8 +96,8 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   font('serif','bold',11.3,ink);const names=group.map(([name])=>lines(substitute(name,values),cw));
   font('serif','normal',10,ink);const roles=group.map(([,role])=>lines(role,cw));
   const witness=group.some(([n])=>n.startsWith('Witness'));
-  const marks=group.map(([name])=>signingForBlock(name,values,signingAssets,signingSelection));
-  const extra=marks.some(a=>a.signature||a.seal)?26:0;
+  const marks=group.map(([name])=>signingForBlock(name,values,signingAssets,signingSelection,template));
+  const extra=marks.some(a=>a.signature||a.seal)?35:0;
   return {group,names,roles,marks,extra,h:extra+Math.max(rowH,15+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
  }
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
@@ -125,8 +125,8 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
     if(extra){
      // Cross-sign treatment: the authorised wet-signature image and firm seal overlap diagonally.
      // Both remain image assets; no synthetic signature or seal is generated.
-     assetImage(a.signature,x+2,y+3,45,24);
-     assetImage(a.seal,x+27,y-2,34,34);
+     assetImage(a.seal,x+cw-35,y+1,33,33);
+     assetImage(a.signature,x+1,y+6,a.seal?cw-17:cw-5,25);
     }
     const sy=y+extra;
     pdf.setDrawColor(...border);pdf.setLineWidth(.25);pdf.line(x,sy+8,x+cw,sy+8);
