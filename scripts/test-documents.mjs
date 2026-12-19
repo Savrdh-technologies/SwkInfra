@@ -60,3 +60,18 @@ const pixels=new Uint8ClampedArray(4*4*4).fill(255);pixels.set([0,0,0,255],(2*4+
 assert.deepEqual(inkBounds(pixels,4,4),{left:1,top:2,right:1,bottom:2});
 const transparent=new Uint8ClampedArray(64);assert.equal(inkBounds(transparent,4,4),null);
 console.log('PASS: all six authority templates seal only proprietor; all five routine templates seal only GM; correct image bounds and identity checks');
+import {sanitisePlacement,markGeometry,dateInIndia} from '../app/admin/document-placement.mjs';
+const pos=sanitisePlacement({proprietor:{signature:{x:-20,y:150,size:500,angle:100},seal:null,front:'seal'}});
+assert.equal(pos.proprietor.signature.x,0);
+assert.equal(pos.proprietor.signature.y,100);
+assert.equal(pos.proprietor.signature.size,95);
+assert.equal(pos.proprietor.signature.angle,45);
+assert.equal(pos.proprietor.front,'seal');
+const g=markGeometry(pos.proprietor.signature,500,100);
+assert(g.cx-g.rw/2>=0&&g.cx+g.rw/2<=800&&g.cy-g.rh/2>=0&&g.cy+g.rh/2<=320);
+assert.equal(dateInIndia(new Date('2026-12-18T19:00:00Z')),'2026-12-19');
+assert.equal(dateInIndia(new Date('2026-12-19T19:00:00Z')),'2026-12-20');
+const composed=buildDocumentPdf({template:gmTemplate,values:val,reference:'TEST-PLACEMENT',date:'2026-12-19',logo,signingAssets,signingSelection:select,composedMarks:{'{{proprietor}}':testImage,'{{manager}}':testImage}});
+writeFileSync(join(output,'placement-test.pdf'),Buffer.from(composed.output('arraybuffer')));
+assert(composed.getNumberOfPages()>=1);
+console.log('PASS: placement bounds, front layer, India date and composed-mark PDF');

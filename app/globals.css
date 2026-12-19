@@ -251,3 +251,19 @@
 .doc-workspace .swk-seal-choice{grid-column:1/-1;flex-wrap:wrap}
 .doc-workspace .swk-seal-choice small{flex-basis:100%;color:#696d67;line-height:1.4;font-weight:400}
 @media(max-width:520px){.doc-preview .swk-signature-marks{height:80px}}
+
+/* Placement controls: canvas artwork is shared by the preview and PDF export. */
+.swk-placement-editor{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:5px;min-width:0}
+.swk-placement-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,1fr);gap:16px;align-items:start}
+.swk-placement-preview{min-width:0;border:1px dashed #d5d4ce;border-radius:5px;background:#fff;padding:6px}
+.swk-placement-preview>small{display:block;font-size:10px;text-align:center;color:#777}
+.swk-mark-stage{position:relative;width:100%;max-width:100%;background:transparent;display:grid;place-items:center;min-width:0}
+.swk-mark-stage>img{width:100%;height:100%;object-fit:contain;display:block}
+.swk-placement-controls{display:grid;gap:7px;min-width:0}.swk-placement-controls .quick-segment{gap:4px}
+.swk-placement-slider{font-size:11px;display:grid;grid-template-columns:76px minmax(0,1fr) 33px;align-items:center;gap:7px}
+.swk-placement-slider input{width:100%;min-width:0;accent-color:#d7a916}.swk-placement-slider output{text-align:right;font-variant-numeric:tabular-nums;color:#645b36}
+.swk-layer-picker{display:flex;align-items:center;gap:8px;font-size:11px}.swk-layer-picker select{padding:6px;border:1px solid #d5d4ce;border-radius:5px}
+.doc-preview .doc-signatures>div{display:flex;flex-direction:column;justify-content:flex-start;gap:5px;min-width:0}
+.doc-preview .doc-signatures .swk-mark-stage{margin-bottom:4px}
+.doc-preview .doc-signatures .signature-line{margin-top:0}
+@media(max-width:760px){.swk-placement-inner{grid-template-columns:1fr}}

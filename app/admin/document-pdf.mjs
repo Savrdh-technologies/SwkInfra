@@ -1,5 +1,6 @@
 import {jsPDF} from 'jspdf';
 import {signingForBlock,hasSigningAssets} from './document-signing.mjs';
+import {STAGE_WIDTH,STAGE_HEIGHT} from './document-placement.mjs';
 import serifFonts from './document-fonts.mjs';
 export const fieldTokens=(body,signatures=[])=>[...new Set(Array.from([...body,...signatures.flat()].join('\n').matchAll(/\{\{(\w+)\}\}/g),m=>m[1]))];
 export const substitute=(text,values)=>text.replace(/\{\{(\w+)\}\}/g,(_,k)=>String(values[k]??'').trim()||'________________');
@@ -35,7 +36,7 @@ export function documentBlocks(body,values){
  return result;
 }
 export const formatDocumentDate=date=>{if(!date)return '________';const m=String(date).match(/^(\d{4})-(\d{2})-(\d{2})$/);const months=['January','February','March','April','May','June','July','August','September','October','November','December'];return m&&months[Number(m[2])-1]?Number(m[3])+' '+months[Number(m[2])-1]+' '+m[1]:String(date)};
-export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={}}){
+export function buildDocumentPdf({template,values,body=template.body,reference,date,logo,signingAssets={},signingSelection={},composedMarks={},specimenDate=date}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true,putOnlyUsedFonts:true});
  for(const [style,data] of Object.entries(serifFonts)){const file='SWKDoc-'+style+'.ttf';pdf.addFileToVFS(file,data);pdf.addFont(file,'SWKSerif',style==='regular'?'normal':style)}
  const W=210,M=19,R=W-M,WIDTH=R-M;let y=0;
@@ -97,7 +98,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
   font('serif','normal',10,ink);const roles=group.map(([,role])=>lines(role,cw));
   const witness=group.some(([n])=>n.startsWith('Witness'));
   const marks=group.map(([name])=>signingForBlock(name,values,signingAssets,signingSelection,template));
-  const extra=marks.some(a=>a.signature||a.seal)?35:0;
+  const extra=marks.some(a=>a.signature||a.seal)?cw*STAGE_HEIGHT/STAGE_WIDTH:0;
   return {group,names,roles,marks,extra,h:extra+Math.max(rowH,15+Math.max(...names.map(a=>a.length))*4.4+Math.max(...roles.map(a=>a.length))*4.2+(witness?13:4))};
  }
  const signatures=[];for(let i=0;i<template.signatures.length;i+=2)signatures.push(signatureLayout(template.signatures.slice(i,i+2)));
@@ -111,7 +112,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
  for(let i=0;i<blocks.length;i++){
   const p=blocks[i],next=blocks[i+1];
   // Prevent orphaned headings; reserve signatures only with the final text, not an entire section.
-  if(p.heading&&next){let total=0,j=i;while(j<blocks.length&&blocks[j].heading){total+=blocks[j].rows.length*lh+1;j++}if(j<blocks.length)total+=Math.min(blocks[j].rows.length,Math.floor((LIMIT-58)/lh))*lh+gap;ensure(total);y+=0.7}
+  if(p.heading&&next){let total=0,j=i;while(j<blocks.length&&blocks[j].heading){total+=blocks[j].rows.length*lh+1;j++}if(j<blocks.length)total+=Math.min(blocks[j].rows.length,Math.floor((LIMIT-58)/lh))*lh+gap;if(j===blocks.length-1&&total+signatureHeight<215)total+=signatureHeight;ensure(total);y+=0.7}
   if(i===blocks.length-1&&p.rows.length*lh+gap+signatureHeight<215)ensure(p.rows.length*lh+gap+signatureHeight);
   drawParagraph(p);
  }
@@ -122,7 +123,8 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
    group.forEach(([name],j)=>{const x=M+j*(cw+12);
     const a=marks[j];
     function assetImage(src,left,top,maxW,maxH){if(!src)return;const props=pdf.getImageProperties(src);const scale=Math.min(maxW/props.width,maxH/props.height);const w=props.width*scale,h=props.height*scale;pdf.addImage(src,props.fileType,left+(maxW-w)/2,top+(maxH-h)/2,w,h);}
-    if(extra){
+    if(extra&&(a.signature||a.seal)&&composedMarks[name]){pdf.addImage(composedMarks[name],'PNG',x,y,cw,cw*STAGE_HEIGHT/STAGE_WIDTH);}
+    else if(extra){
      // Cross-sign treatment: the authorised wet-signature image and firm seal overlap diagonally.
      // Both remain image assets; no synthetic signature or seal is generated.
      assetImage(a.seal,x+cw-35,y+1,33,33);
@@ -133,7 +135,7 @@ export function buildDocumentPdf({template,values,body=template.body,reference,d
     font('serif','bold',11.3,ink);pdf.text(names[j],x,sy+13,{lineHeightFactor:1.1});
     const ry=sy+13+names[j].length*4.4;
     font('serif','normal',10,ink);pdf.text(roles[j],x,ry,{lineHeightFactor:1.1});
-    let dy=ry+roles[j].length*4.2+1;if(name.startsWith('Witness')){pdf.text('Name: __________________',x,dy);pdf.text('Address: ________________',x,dy+4.5);dy+=9}pdf.text('Date: __________________',x,dy);
+    let dy=ry+roles[j].length*4.2+1;if(name.startsWith('Witness')){pdf.text('Name: __________________',x,dy);pdf.text('Address: ________________',x,dy+4.5);dy+=9}pdf.text(a.signature&&specimenDate?'Specimen date: '+formatDocumentDate(specimenDate):'Date: __________________',x,dy);
    });y+=h;
   }
  }
